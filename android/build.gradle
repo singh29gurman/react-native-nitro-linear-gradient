@@ -1,112 +1,99 @@
 def safeExtGet(prop, fallback) {
-    rootProject.ext.has(prop) ? rootProject.ext.get(prop) : fallback
+  rootProject.ext.has(prop) ? rootProject.ext.get(prop) : fallback
 }
 
-buildscript {
-    ext.isNewArchitectureEnabled = { _ ->
-        project.hasProperty("newArchEnabled") && project.newArchEnabled == "true"
-    }
-    // buildscript dependencies are only required when working with the module in isolation (e.g.
-    // during development and for testing). This avoids unnecessary downloads and potential
-    // conflicts when the library is included as a module dependency in an application project.
-    if (project == rootProject) {
-        repositories {
-            google()
-            mavenCentral()
-        }
-        dependencies {
-            classpath 'com.android.tools.build:gradle:8.5.0'
-            if (isNewArchitectureEnabled()) {
-                classpath 'com.facebook.react:react-native-gradle-plugin'
-            }
-        }
-    }
+def reactNativeArchitectures() {
+  def value = rootProject.getProperties().get("reactNativeArchitectures")
+  def parsed = value ? value.split(",").collect { it.trim() }.findAll { it } : null
+  return parsed ? parsed : ["armeabi-v7a", "x86", "x86_64", "arm64-v8a"]
 }
 
-apply plugin: 'com.android.library'
-
-if (isNewArchitectureEnabled()) {
-    apply plugin: "com.facebook.react"
-}
-
-def resolveReactNativeDirectory() {
-    def reactNativeLocation = safeExtGet("REACT_NATIVE_NODE_MODULES_DIR", null)
-    if (reactNativeLocation != null) {
-        return file(reactNativeLocation)
-    }
-
-    // Fallback to node resolver for custom directory structures like monorepos.
-    def reactNativePackage = file(
-            providers.exec {
-                workingDir(rootDir)
-                commandLine("node", "--print", "require.resolve('react-native/package.json')")
-            }.standardOutput.asText.get().trim()
-    )
-    if (reactNativePackage.exists()) {
-        return reactNativePackage.parentFile
-    }
-
-    throw new GradleException("[react-native-linear-gradient] Unable to resolve react-native location in node_modules. Your app should define `REACT_NATIVE_NODE_MODULES_DIR` extension property in `app/build.gradle` with a path to react-native in node_modules.")
-}
-
-def reactNativeRootDir = resolveReactNativeDirectory()
-def reactNativeProperties = new Properties()
-file("$reactNativeRootDir/ReactAndroid/gradle.properties").withInputStream { reactNativeProperties.load(it) }
-
-def REACT_NATIVE_VERSION = reactNativeProperties.getProperty("VERSION_NAME")
-def REACT_NATIVE_MINOR_VERSION = REACT_NATIVE_VERSION.startsWith("0.0.0-") ? 1000 : REACT_NATIVE_VERSION.split("\\.")[1].toInteger()
+apply plugin: "com.android.library"
+apply plugin: "org.jetbrains.kotlin.android"
+apply from: "../nitrogen/generated/android/NitroLinearGradient+autolinking.gradle"
 
 android {
-    compileSdkVersion safeExtGet('compileSdkVersion', 34).toInteger()
+  namespace "com.margelo.nitro.nitrolineargradient"
+  compileSdkVersion safeExtGet("compileSdkVersion", 36).toInteger()
 
-    def agpVersion = com.android.Version.ANDROID_GRADLE_PLUGIN_VERSION.tokenize('.')[0].toInteger()
-    if (agpVersion >= 7) {
-        namespace "com.rnlineargradient"
-    }
-    if (agpVersion >= 8) {
-        buildFeatures.buildConfig true
-    }
-    defaultConfig {
-        minSdkVersion safeExtGet('minSdkVersion', 23)
-        targetSdkVersion safeExtGet('targetSdkVersion', 34)
-        buildConfigField "boolean", "IS_NEW_ARCHITECTURE_ENABLED", isNewArchitectureEnabled().toString()
-    }
-    sourceSets {
-        main {
-            if (isNewArchitectureEnabled()) {
-                java.srcDirs += ['src/newarch/java']
-            } else {
-                java.srcDirs += ['src/oldarch/java']
-            }
+  if (rootProject.ext.has("ndkVersion")) {
+    ndkVersion rootProject.ext.get("ndkVersion")
+  }
+
+  defaultConfig {
+    minSdkVersion safeExtGet("minSdkVersion", 24).toInteger()
+    targetSdkVersion safeExtGet("targetSdkVersion", 36).toInteger()
+
+    externalNativeBuild {
+      cmake {
+        cppFlags "-frtti -fexceptions -Wall -Wextra -fstack-protector-all"
+        arguments "-DANDROID_STL=c++_shared", "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON"
+        abiFilters(*reactNativeArchitectures())
+
+        buildTypes {
+          debug {
+            cppFlags "-O1 -g"
+          }
+          release {
+            cppFlags "-O2"
+          }
         }
+      }
     }
-    lintOptions {
-        abortOnError false
+  }
+
+  externalNativeBuild {
+    cmake {
+      path "CMakeLists.txt"
     }
+  }
+
+  buildFeatures {
+    buildConfig true
+    prefab true
+  }
+
+  packaging {
+    jniLibs {
+      excludes += [
+        "**/libc++_shared.so",
+        "**/libfbjni.so",
+        "**/libjsi.so",
+        "**/libfolly_json.so",
+        "**/libfolly_runtime.so",
+        "**/libglog.so",
+        "**/libhermes.so",
+        "**/libhermes-executor-debug.so",
+        "**/libhermes_executor.so",
+        "**/libreactnative.so",
+        "**/libreactnativejni.so",
+        "**/libturbomodulejsijni.so",
+        "**/libreact_nativemodule_core.so",
+        "**/libjscexecutor.so",
+        "**/libNitroModules.so",
+      ]
+    }
+  }
+
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_17
+    targetCompatibility JavaVersion.VERSION_17
+  }
+
+  kotlin {
+    compilerOptions {
+      jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+  }
 }
 
 repositories {
-    mavenCentral()
-    if (REACT_NATIVE_MINOR_VERSION <= 70) {
-        maven {
-            // All of React Native (JS, Obj-C sources, Android binaries) is installed from npm
-            url "$rootDir/../node_modules/react-native/android"
-        }
-        maven {
-            // Android JSC is installed from npm
-            url "$rootDir/../node_modules/jsc-android/dist"
-        }
-    }
-    google()
+  mavenCentral()
+  google()
 }
 
 dependencies {
-    if (REACT_NATIVE_MINOR_VERSION <= 70) {
-        //noinspection GradleDynamicVersion
-        implementation 'com.facebook.react:react-native:+'  // From node_modules
-    } else if (project == rootProject) {
-        implementation("com.facebook.react:react-android:$REACT_NATIVE_VERSION")
-    } else {
-        implementation("com.facebook.react:react-android")
-    }
+  implementation "com.facebook.react:react-android"
+  implementation project(":react-native-nitro-modules")
+  testImplementation "junit:junit:4.13.2"
 }

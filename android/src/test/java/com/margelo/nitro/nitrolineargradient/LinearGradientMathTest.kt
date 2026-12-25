@@ -1,0 +1,139 @@
+package com.margelo.nitro.nitrolineargradient
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class LinearGradientMathTest {
+  private val eps = 1e-6
+
+  private fun assertEndpoints(
+    actual: GradientEndpoints?,
+    expectedStartX: Double,
+    expectedStartY: Double,
+    expectedEndX: Double,
+    expectedEndY: Double,
+  ) {
+    assertNotNull("Expected non-null GradientEndpoints", actual)
+    val e = actual!!
+    assertEquals("startX", expectedStartX, e.startX, eps)
+    assertEquals("startY", expectedStartY, e.startY, eps)
+    assertEquals("endX", expectedEndX, e.endX, eps)
+    assertEquals("endY", expectedEndY, e.endY, eps)
+  }
+
+  private fun angleEndpoints(
+    angle: Double,
+    width: Double = 100.0,
+    height: Double = 100.0,
+    centerX: Double = 0.5,
+    centerY: Double = 0.5,
+  ): GradientEndpoints? {
+    return LinearGradientMath.calculateEndpoints(
+      width = width,
+      height = height,
+      useAngle = true,
+      angleDegrees = angle,
+      angleCenterX = centerX,
+      angleCenterY = centerY,
+      startPointX = 0.5,
+      startPointY = 0.0,
+      endPointX = 0.5,
+      endPointY = 1.0,
+    )
+  }
+
+  @Test
+  fun cardinalAngles() {
+    assertEndpoints(angleEndpoints(0.0), 50.0, 100.0, 50.0, 0.0)
+    assertEndpoints(angleEndpoints(90.0), 0.0, 50.0, 100.0, 50.0)
+    assertEndpoints(angleEndpoints(180.0), 50.0, 0.0, 50.0, 100.0)
+    assertEndpoints(angleEndpoints(270.0), 100.0, 50.0, 0.0, 50.0)
+    assertEndpoints(angleEndpoints(360.0), 50.0, 100.0, 50.0, 0.0)
+  }
+
+  @Test
+  fun diagonalAnglesOnSquare() {
+    assertEndpoints(angleEndpoints(45.0), 0.0, 100.0, 100.0, 0.0)
+    assertEndpoints(angleEndpoints(135.0), 0.0, 0.0, 100.0, 100.0)
+    assertEndpoints(angleEndpoints(225.0), 100.0, 0.0, 0.0, 100.0)
+    assertEndpoints(angleEndpoints(315.0), 100.0, 100.0, 0.0, 0.0)
+  }
+
+  @Test
+  fun negativeAndWrappedAngles() {
+    assertEndpoints(angleEndpoints(-45.0), 100.0, 100.0, 0.0, 0.0)
+    assertEndpoints(angleEndpoints(405.0), 0.0, 100.0, 100.0, 0.0)
+    assertEndpoints(angleEndpoints(-90.0), 100.0, 50.0, 0.0, 50.0)
+    assertEndpoints(angleEndpoints(90.0 + 1e-7), 0.0, 50.0, 100.0, 50.0)
+    assertEndpoints(angleEndpoints(360.0 - 1e-7), 50.0, 100.0, 50.0, 0.0)
+  }
+
+  @Test
+  fun nonSquareDimensions300x100() {
+    // 0°: bottom -> top
+    assertEndpoints(angleEndpoints(0.0, width = 300.0, height = 100.0), 150.0, 100.0, 150.0, 0.0)
+    // 90°: left -> right
+    assertEndpoints(angleEndpoints(90.0, width = 300.0, height = 100.0), 0.0, 50.0, 300.0, 50.0)
+    // 45°: perpendicular through bottom-left (-150, -50) intersects y=x at (-100, -100)
+    assertEndpoints(angleEndpoints(45.0, width = 300.0, height = 100.0), 50.0, 150.0, 250.0, -50.0)
+    // 135°: perpendicular through top-left (-150, 50) intersects y=-x at (-100, 100)
+    assertEndpoints(angleEndpoints(135.0, width = 300.0, height = 100.0), 50.0, -50.0, 250.0, 150.0)
+  }
+
+  @Test
+  fun offCenterAngleCenter() {
+    assertEndpoints(
+      angleEndpoints(90.0, width = 200.0, height = 100.0, centerX = 0.25, centerY = 0.75),
+      -50.0,
+      75.0,
+      150.0,
+      75.0,
+    )
+    assertEndpoints(
+      angleEndpoints(45.0, width = 100.0, height = 100.0, centerX = 0.2, centerY = 0.3),
+      -30.0,
+      80.0,
+      70.0,
+      -20.0,
+    )
+  }
+
+  @Test
+  fun explicitPointsMode() {
+    val result =
+      LinearGradientMath.calculateEndpoints(
+        width = 200.0,
+        height = 100.0,
+        useAngle = false,
+        angleDegrees = 45.0,
+        angleCenterX = 0.5,
+        angleCenterY = 0.5,
+        startPointX = 0.1,
+        startPointY = 0.2,
+        endPointX = 0.9,
+        endPointY = 0.8,
+      )
+    assertEndpoints(result, 20.0, 20.0, 180.0, 80.0)
+  }
+
+  @Test
+  fun guardsZeroAndNonFiniteInputs() {
+    assertNull(angleEndpoints(45.0, width = 0.0, height = 100.0))
+    assertNull(angleEndpoints(45.0, width = 100.0, height = 0.0))
+    assertNull(angleEndpoints(45.0, width = -10.0, height = 100.0))
+    assertNull(angleEndpoints(Double.NaN))
+    assertNull(angleEndpoints(Double.POSITIVE_INFINITY))
+    assertNull(angleEndpoints(45.0, centerX = Double.NaN))
+  }
+
+  @Test
+  fun normalizeAngleHandlesEdgeValues() {
+    assertEquals(0.0, LinearGradientMath.normalizeAngle(0.0), eps)
+    assertEquals(0.0, LinearGradientMath.normalizeAngle(-0.0), eps)
+    assertEquals(0.0, LinearGradientMath.normalizeAngle(360.0), eps)
+    assertEquals(315.0, LinearGradientMath.normalizeAngle(-45.0), eps)
+    assertEquals(45.0, LinearGradientMath.normalizeAngle(405.0), eps)
+  }
+}
