@@ -36,7 +36,6 @@ jobs:
           cache: 'yarn'
           node-version: 22
       - run: yarn --frozen-lockfile
-      # Note: example/ is upgraded to React Native 0.84 + Nitro Modules in Phase 5.
       - working-directory: example/
         run: yarn --frozen-lockfile
       - uses: gradle/actions/setup-gradle@v4
@@ -53,7 +52,6 @@ jobs:
           node-version: 22
       - run: yarn --frozen-lockfile
       - run: ruby -c NitroLinearGradient.podspec
-      # Note: example/ is upgraded to React Native 0.84 + Nitro Modules in Phase 5.
       - working-directory: example/
         run: yarn --frozen-lockfile
       - uses: actions/cache@v4

@@ -17,7 +17,11 @@ Community-maintained rewrite of `react-native-linear-gradient` powered by **Nitr
 
 - Added equality guards in Swift and Kotlin `HybridView` setters to eliminate redundant layer/shader redraws.
 - Batched multi-prop updates through Nitro `beforeUpdate()` / `afterUpdate()` so the gradient updates once per commit.
-- Fixed Android `locations` reset when cleared back to `undefined`/`null`.
+- Fixed Android `locations` reset when cleared back to `undefined`/`null`, and passed a stable empty array (`[]`) for unset/cleared optional array props (`locations`, `borderRadii`) to avoid Fabric's `null` serialization rejecting Nitro's `std::optional<std::vector<double>>` converter.
+- Wrapped the Nitro host view in `<View>` on iOS as well as Android so children render above `CAGradientLayer` instead of behind `RCTViewComponentView`'s `setContentView:` z-order, and enabled `overflow: 'hidden'` on the inner iOS gradient view so asymmetric `borderRadius` corners preserve outer borders while keeping outer drop shadows unclipped.
+- Stabilized normalized `colors`, `locations`, `borderRadii`, and iOS inner border style references by value to keep Nitro's `ReactProp` cache warm on inline arrays/styles.
+- Aligned non-finite (`NaN` / `±Infinity`) angle/point handling on iOS with Android by clearing the gradient (and prevented dark-mode trait refreshes from resurrecting cleared gradients).
+- Guarded `org.jetbrains.kotlin.android` application in `android/build.gradle` for AGP 9 built-in Kotlin compatibility alongside AGP 8.
 - Fixed iOS division-by-zero when `colors.length === 1` and prevented nil-color crashes by falling back to `.clear`.
 - Fixed `DynamicColorIOS` handling in JS by avoiding double `processColor()` calls on already-converted numeric ARGB sub-colors, and added trait/configuration change observers for adaptive colors.
 - Converted JS unsigned 32-bit ARGB numbers safely on Android (`argb.toLong().toInt()`) so alpha values `>= 0x80` are not clamped to `Int.MAX_VALUE`.

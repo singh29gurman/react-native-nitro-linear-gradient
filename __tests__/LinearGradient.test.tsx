@@ -10,11 +10,47 @@ import { getHostComponent } from 'react-native-nitro-modules';
 
 import generatedConfig from '../nitrogen/generated/shared/json/NitroLinearGradientConfig.json';
 
+const mockHookState = {
+  refs: [] as Array<{ current: unknown }>,
+  memos: [] as Array<{ deps: unknown[]; value: unknown }>,
+  refCursor: 0,
+  memoCursor: 0,
+};
+
+const resetHooks = (): void => {
+  mockHookState.refs = [];
+  mockHookState.memos = [];
+  mockHookState.refCursor = 0;
+  mockHookState.memoCursor = 0;
+};
+
+const areDepsEqual = (prev: unknown[], next: unknown[]): boolean =>
+  prev.length === next.length &&
+  prev.every((value, index) => Object.is(value, next[index]));
+
 jest.mock('react', () => {
   const actual = jest.requireActual<typeof import('react')>('react');
   return {
     ...actual,
-    useMemo: (factory: () => unknown) => factory(),
+    useMemo: (factory: () => unknown, deps: unknown[]) => {
+      const index = mockHookState.memoCursor;
+      mockHookState.memoCursor += 1;
+      const existing = mockHookState.memos[index];
+      if (existing && areDepsEqual(existing.deps, deps)) {
+        return existing.value;
+      }
+      const value = factory();
+      mockHookState.memos[index] = { deps, value };
+      return value;
+    },
+    useRef: (initialValue: unknown) => {
+      const index = mockHookState.refCursor;
+      mockHookState.refCursor += 1;
+      if (index >= mockHookState.refs.length) {
+        mockHookState.refs.push({ current: initialValue });
+      }
+      return mockHookState.refs[index];
+    },
   };
 });
 
@@ -82,10 +118,18 @@ type ForwardRefComponent<P> = {
 const renderGradient = (
   props: LinearGradientProps,
   ref: Ref<unknown> = null,
-): ReactElement<Record<string, unknown>> =>
-  (
+  preserveHooks = false,
+): ReactElement<Record<string, unknown>> => {
+  if (preserveHooks) {
+    mockHookState.refCursor = 0;
+    mockHookState.memoCursor = 0;
+  } else {
+    resetHooks();
+  }
+  return (
     LinearGradient as unknown as ForwardRefComponent<LinearGradientProps>
   ).render(props, ref) as ReactElement<Record<string, unknown>>;
+};
 
 const setPlatformOS = (os: 'ios' | 'android'): void => {
   (Platform as { OS: string }).OS = os;
@@ -413,5 +457,71 @@ describe('LinearGradient', () => {
     expect(iosElement.type).toBe('MockView');
     expect(iosElement.props.ref).toBe(iosRef);
     expect(iosNative.props.ref).toBeUndefined();
+  });
+
+  it('stabilizes normalized color, location, and borderRadii references across inline array re-renders', () => {
+    setPlatformOS('android');
+    const getNative = (el: ReactElement<Record<string, unknown>>) =>
+      (
+        el.props.children as [ReactElement<Record<string, unknown>>, unknown]
+      )[0];
+
+    const first = getNative(
+      renderGradient({
+        colors: ['#ff0000', '#0000ff'],
+        locations: [0, 1],
+        style: [{ borderRadius: 12 }, { borderWidth: 2 }],
+      }),
+    );
+
+    const sameValues = getNative(
+      renderGradient(
+        {
+          colors: ['#ff0000', '#0000ff'],
+          locations: [0, 1],
+          style: [{ borderRadius: 12 }, { borderWidth: 2 }],
+        },
+        null,
+        true,
+      ),
+    );
+    expect(sameValues.props.colors).toBe(first.props.colors);
+    expect(sameValues.props.locations).toBe(first.props.locations);
+    expect(sameValues.props.borderRadii).toBe(first.props.borderRadii);
+
+    const changedValues = getNative(
+      renderGradient(
+        {
+          colors: ['#00ff00', '#0000ff'],
+          locations: [0.2, 1],
+          style: [{ borderRadius: 16 }, { borderWidth: 2 }],
+        },
+        null,
+        true,
+      ),
+    );
+    expect(changedValues.props.colors).not.toBe(first.props.colors);
+    expect(changedValues.props.locations).not.toBe(first.props.locations);
+    expect(changedValues.props.borderRadii).not.toBe(first.props.borderRadii);
+
+    setPlatformOS('ios');
+    const iosFirst = getNative(
+      renderGradient({
+        colors: ['#ff0000', '#0000ff'],
+        style: [{ borderRadius: 12 }, { borderWidth: 2 }],
+      }),
+    );
+    const iosSame = getNative(
+      renderGradient(
+        {
+          colors: ['#ff0000', '#0000ff'],
+          style: [{ borderRadius: 12 }, { borderWidth: 2 }],
+        },
+        null,
+        true,
+      ),
+    );
+    expect(iosSame.props.colors).toBe(iosFirst.props.colors);
+    expect(iosSame.props.style).toBe(iosFirst.props.style);
   });
 });

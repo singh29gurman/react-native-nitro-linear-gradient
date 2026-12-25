@@ -16,17 +16,17 @@ A community-maintained upgrade of [`react-native-linear-gradient`](https://githu
 
 ## Compatibility
 
-| Requirement / Platform | Support |
-| --- | --- |
-| **React Native** | `>= 0.84.0` (New Architecture / Fabric only) |
-| **`react-native-nitro-modules`** | `>= 0.37.0` (tested against `0.37.2`) |
-| **iOS** | `15.1+` (Swift, CocoaPods, `CAGradientLayer`) — **no `tvOS`** |
-| **Android** | `minSdk 24+` (Kotlin, CMake/Prefab, C++20) |
-| **Web** | Not supported — use [`react-native-web-linear-gradient`](https://github.com/react-native-web-community/react-native-web-linear-gradient) |
-| **Windows / tvOS / Old Architecture (Paper)** | Not supported — use [`react-native-linear-gradient`](https://github.com/react-native-linear-gradient/react-native-linear-gradient) |
-| **Contributor / Build Node version** | `>= 22.22.2` (`react-native-builder-bob@0.44.2`) |
+| Requirement / Platform                        | Support                                                                                                                                  |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| **React Native**                              | `>= 0.84.0` (New Architecture / Fabric only)                                                                                             |
+| **`react-native-nitro-modules`**              | `>= 0.37.0` (tested against `0.37.2`)                                                                                                    |
+| **iOS**                                       | `15.1+` (Swift, CocoaPods, `CAGradientLayer`) — **no `tvOS` or SwiftPM yet**                                                             |
+| **Android**                                   | `minSdk 24+` (Kotlin, CMake/Prefab, C++20; AGP `8` & `9` compatible)                                                                     |
+| **Web**                                       | Not supported — use [`react-native-web-linear-gradient`](https://github.com/react-native-web-community/react-native-web-linear-gradient) |
+| **Windows / tvOS / Old Architecture (Paper)** | Not supported — use [`react-native-linear-gradient`](https://github.com/react-native-linear-gradient/react-native-linear-gradient)       |
+| **Contributor / Build Node version**          | `>= 22.22.2` (`react-native-builder-bob@0.44.2`)                                                                                         |
 
-> **Note:** On iOS, `NitroLinearGradient.podspec` reads `min_ios_version_supported` from React Native and falls back to `15.1`. On Android, `compileSdkVersion` and `targetSdkVersion` default to `36` with Java/Kotlin target `17` (overridable via `rootProject.ext`).
+> **Note:** On iOS, `NitroLinearGradient.podspec` reads `min_ios_version_supported` from React Native and falls back to `15.1`. Because `react-native-nitro-modules@0.37.2` ships CocoaPods only (no `Package.swift`), new apps on **React Native `0.89+`** must opt into CocoaPods (e.g., `--skip-spm`). On Android, `compileSdkVersion` and `targetSdkVersion` default to `36` with Java/Kotlin target `17` (overridable via `rootProject.ext`), and `android/build.gradle` only applies `org.jetbrains.kotlin.android` when AGP built-in Kotlin is absent.
 
 ## Installation
 
@@ -196,17 +196,17 @@ export function AdaptiveGradient() {
 
 `LinearGradient` accepts all standard React Native `ViewProps` in addition to the following props:
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `colors` | `readonly ColorValue[]` | **required** | Array of at least two color values (hex, `rgb`/`rgba`, named colors, `PlatformColor`, `DynamicColorIOS`). |
-| `start` | `Point` (`{ x: number; y: number }`) | `{ x: 0.5, y: 0.0 }` | Start position as a fraction of the view size from the top-left corner. |
-| `end` | `Point` (`{ x: number; y: number }`) | `{ x: 0.5, y: 1.0 }` | End position as a fraction of the view size from the top-left corner. |
-| `locations` | `readonly number[]` | `undefined` | Optional color stop positions (`0` to `1`). Should match the length of `colors`; when omitted, stops are evenly distributed. |
-| `useAngle` | `boolean` | `false` | When `true`, computes the gradient direction from `angle` and `angleCenter` instead of `start` and `end`. |
-| `angleCenter` | `Point` (`{ x: number; y: number }`) | `{ x: 0.5, y: 0.5 }` | Center point of the angled gradient as a fraction of the view size. |
-| `angle` | `number` | `45` | Angle in bearing degrees (`0` = bottom→top, `90` = left→right, `180` = top→bottom, `270` = right→left). Requires `useAngle={true}`. |
-| `children` | `ReactNode` | `undefined` | Optional child elements rendered over the gradient. |
-| `style` | `StyleProp<ViewStyle>` | `undefined` | Standard React Native view styles (including `borderRadius` and per-corner radii / border widths). |
+| Prop          | Type                                 | Default              | Description                                                                                                                         |
+| ------------- | ------------------------------------ | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `colors`      | `readonly ColorValue[]`              | **required**         | Array of at least two color values (hex, `rgb`/`rgba`, named colors, `PlatformColor`, `DynamicColorIOS`).                           |
+| `start`       | `Point` (`{ x: number; y: number }`) | `{ x: 0.5, y: 0.0 }` | Start position as a fraction of the view size from the top-left corner.                                                             |
+| `end`         | `Point` (`{ x: number; y: number }`) | `{ x: 0.5, y: 1.0 }` | End position as a fraction of the view size from the top-left corner.                                                               |
+| `locations`   | `readonly number[]`                  | `undefined`          | Optional color stop positions (`0` to `1`). Should match the length of `colors`; when omitted, stops are evenly distributed.        |
+| `useAngle`    | `boolean`                            | `false`              | When `true`, computes the gradient direction from `angle` and `angleCenter` instead of `start` and `end`.                           |
+| `angleCenter` | `Point` (`{ x: number; y: number }`) | `{ x: 0.5, y: 0.5 }` | Center point of the angled gradient as a fraction of the view size.                                                                 |
+| `angle`       | `number`                             | `45`                 | Angle in bearing degrees (`0` = bottom→top, `90` = left→right, `180` = top→bottom, `270` = right→left). Requires `useAngle={true}`. |
+| `children`    | `ReactNode`                          | `undefined`          | Optional child elements rendered over the gradient.                                                                                 |
+| `style`       | `StyleProp<ViewStyle>`               | `undefined`          | Standard React Native view styles (including `borderRadius` and per-corner radii / border widths).                                  |
 
 > **Deprecated tuple format:** Passing `[x, y]` arrays for `start`, `end`, or `angleCenter` still converts at runtime but logs a deprecation warning in `__DEV__` (once per prop). Use `{ x, y }` objects instead.
 
@@ -220,7 +220,7 @@ npm install react-native-nitro-linear-gradient react-native-nitro-modules
 cd ios && pod install
 ```
 
-*(Use `yarn remove`/`yarn add`, `pnpm remove`/`pnpm add`, or `bun remove`/`bun add` as appropriate.)*
+_(Use `yarn remove`/`yarn add`, `pnpm remove`/`pnpm add`, or `bun remove`/`bun add` as appropriate.)_
 
 ### 2. Update Imports
 
@@ -237,7 +237,11 @@ Named imports (`import { LinearGradient } from 'react-native-nitro-linear-gradie
 - **Equality guards:** Both Swift and Kotlin `HybridView` implementations skip redundant updates when incoming props match cached values.
 - **Batched updates and recycling:** Implements Nitro's `beforeUpdate()` / `afterUpdate()` lifecycle so multi-prop updates rebuild the iOS layer or Android `LinearGradient` shader once per commit, and implements `RecyclableView` (`prepareForRecycle()`) for safe view recycling.
 - **Bug fixes:**
-  - Resets `locations` cleanly when removed or changed to `undefined` on Android (previously stuck on old stops).
+  - Passes a stable empty array (`[]`) for unset/cleared `locations` and `borderRadii` so Fabric's `undefined` → `null` serialization does not fail Nitro's `std::optional<std::vector<double>>` converter, and treats empty `locations` as even stops on both platforms.
+  - Wraps the native Nitro gradient view inside a standard `<View>` on **both** Android and iOS so children always render above the opaque `CAGradientLayer` on iOS (avoiding `RCTViewComponentView` `setContentView:` z-order hiding) and applies `overflow: 'hidden'` on the inner iOS gradient view so asymmetric `borderRadius` corners never cover outer borders while keeping outer shadows unclipped.
+  - Stabilizes normalized `colors`, `locations`, `borderRadii`, and iOS inner border style references by value so inline arrays/styles continue hitting Nitro's `ReactProp` cache.
+  - Aligns non-finite (`NaN` / `±Infinity`) angle/point handling on iOS with Android by clearing the gradient (including guarding trait-change refreshes so cleared gradients stay clear across dark-mode toggles).
+  - Guards `apply plugin: "org.jetbrains.kotlin.android"` in `android/build.gradle` for AGP 9 built-in Kotlin compatibility alongside AGP 8.
   - Eliminates the iOS division-by-zero when `colors.length === 1` and prevents nil-color crashes by falling back to transparent (`.clear`).
   - Handles `DynamicColorIOS` safely without passing already-processed numeric ARGB sub-colors back through `processColor()` (which previously rotated color channels).
   - Converts JS unsigned 32-bit ARGB numbers on Android via `argb.toLong().toInt()` so colors with alpha `>= 0x80` are not clamped to `Int.MAX_VALUE`.
@@ -279,7 +283,7 @@ jest.mock('react-native-nitro-linear-gradient', () =>
   4. Clean Xcode build folder: **Product → Clean Build Folder** (`Shift + Cmd + K`)
 - **Node version when building the library:** `react-native-builder-bob@0.44.2` requires Node `>= 22.22.2` (also supports `^24.15.0` or `>= 26.0.0`).
 - **Nitro Modules peer dependency mismatch:** Ensure `react-native-nitro-modules` is `>= 0.37.0` (tested against `0.37.2`). Mismatched versions between `nitrogen`-generated bindings and the installed `react-native-nitro-modules` runtime can cause compile or runtime errors.
-- **`borderRadius` on Android:** Android wraps the native gradient inside a `<View>` and subtracts per-axis `borderWidth` from corner radii to match the inner border box. If clipping does not behave as expected with nested content, apply `overflow: 'hidden'` on the container style.
+- **`borderRadius` and children:** Both Android and iOS wrap the native gradient inside a `<View>` so children always render cleanly above the gradient layer. Android subtracts per-axis `borderWidth` from corner radii for `Path.addRoundRect`; iOS mirrors sanitized corner radii with `overflow: 'hidden'` onto the **inner** gradient view so asymmetric corners preserve the outer border while keeping outer drop shadows unclipped. If clipping does not behave as expected with nested content, apply `overflow: 'hidden'` on the container style.
 
 For general React Native issues, see the [React Native Troubleshooting docs](https://reactnative.dev/docs/troubleshooting).
 
@@ -287,14 +291,14 @@ For general React Native issues, see the [React Native Troubleshooting docs](htt
 
 Requires Node `>= 22.22.2` and Yarn. Available scripts:
 
-| Script | Description |
-| --- | --- |
-| `yarn nitrogen` | Regenerate Nitro C++/Swift/Kotlin bindings from `src/LinearGradient.nitro.ts` |
-| `yarn nitrogen:check` | Run `nitrogen` and fail if `nitrogen/generated` has uncommitted diffs |
-| `yarn typecheck` | Run TypeScript type-checking (`tsc --noEmit`) |
-| `yarn build` | Build CJS, ESM, and TypeScript declaration outputs into `lib/` via `react-native-builder-bob` |
-| `yarn test` | Run Jest tests |
-| `yarn lint` | Lint the repository with ESLint |
+| Script                | Description                                                                                   |
+| --------------------- | --------------------------------------------------------------------------------------------- |
+| `yarn nitrogen`       | Regenerate Nitro C++/Swift/Kotlin bindings from `src/LinearGradient.nitro.ts`                 |
+| `yarn nitrogen:check` | Run `nitrogen` and fail if `nitrogen/generated` has uncommitted diffs                         |
+| `yarn typecheck`      | Run TypeScript type-checking (`tsc --noEmit`)                                                 |
+| `yarn build`          | Build CJS, ESM, and TypeScript declaration outputs into `lib/` via `react-native-builder-bob` |
+| `yarn test`           | Run Jest tests                                                                                |
+| `yarn lint`           | Lint the repository with ESLint                                                               |
 
 Issues and pull requests are welcome at [github.com/singh29gurman/react-native-nitro-linear-gradient](https://github.com/singh29gurman/react-native-nitro-linear-gradient/issues).
 

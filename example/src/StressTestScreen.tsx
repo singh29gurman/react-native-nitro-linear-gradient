@@ -736,12 +736,11 @@ const StressTestScreen = () => {
                   key={index}
                   angle={(tick * 7 + index * 30) % 360}
                   colors={COLOR_PALETTES[index % COLOR_PALETTES.length]}
-                  style={{
-                    width: thrashWidth,
-                    height: thrashHeight,
-                    borderRadius: index % 2 === 0 ? 18 : 0,
-                    margin: 2,
-                  }}
+                  style={[
+                    styles.thrashBase,
+                    index % 2 === 0 && styles.thrashRounded,
+                    { width: thrashWidth, height: thrashHeight },
+                  ]}
                   useAngle={index % 2 === 0}
                 />
               ))}
@@ -1067,6 +1066,12 @@ const styles = StyleSheet.create({
   },
   recycleRounded: {
     borderRadius: 16,
+  },
+  thrashBase: {
+    margin: 2,
+  },
+  thrashRounded: {
+    borderRadius: 18,
   },
   overlayText: {
     color: '#ffffff',

@@ -1,4 +1,4 @@
-import React, { forwardRef, useMemo, type ReactNode } from 'react';
+import React, { forwardRef, useMemo, useRef, type ReactNode } from 'react';
 import {
   Platform,
   StyleSheet,
@@ -12,6 +12,8 @@ import { getHostComponent, type ViewConfig } from 'react-native-nitro-modules';
 
 import { normalizeColors } from './colors';
 import type {
+  DynamicColorSpec,
+  GradientColor,
   LinearGradientViewMethods,
   LinearGradientViewProps,
   Point,
@@ -169,6 +171,99 @@ const getAndroidBorderRadii = (
   return radii.some(r => r > 0) ? radii : undefined;
 };
 
+const areNumbersEqual = (
+  a: readonly number[] | undefined,
+  b: readonly number[] | undefined,
+): boolean => {
+  if (a === b) {
+    return true;
+  }
+  if (!a || !b || a.length !== b.length) {
+    return false;
+  }
+  for (let i = 0; i < a.length; i += 1) {
+    if (!Object.is(a[i], b[i])) {
+      return false;
+    }
+  }
+  return true;
+};
+
+const areStringsEqual = (
+  a: readonly string[] | undefined,
+  b: readonly string[] | undefined,
+): boolean => {
+  if (a === b) {
+    return true;
+  }
+  if (!a || !b || a.length !== b.length) {
+    return false;
+  }
+  for (let i = 0; i < a.length; i += 1) {
+    if (a[i] !== b[i]) {
+      return false;
+    }
+  }
+  return true;
+};
+
+const areDynamicColorsEqual = (
+  a: DynamicColorSpec | undefined,
+  b: DynamicColorSpec | undefined,
+): boolean => {
+  if (a === b) {
+    return true;
+  }
+  if (!a || !b) {
+    return false;
+  }
+  return (
+    Object.is(a.light, b.light) &&
+    Object.is(a.dark, b.dark) &&
+    Object.is(a.highContrastLight, b.highContrastLight) &&
+    Object.is(a.highContrastDark, b.highContrastDark)
+  );
+};
+
+const areGradientColorsEqual = (
+  a: GradientColor[],
+  b: GradientColor[],
+): boolean => {
+  if (a === b) {
+    return true;
+  }
+  if (a.length !== b.length) {
+    return false;
+  }
+  for (let i = 0; i < a.length; i += 1) {
+    const ca = a[i];
+    const cb = b[i];
+    if (ca === cb) {
+      continue;
+    }
+    if (
+      !Object.is(ca.argb, cb.argb) ||
+      !areStringsEqual(ca.semantic, cb.semantic) ||
+      !areStringsEqual(ca.resourcePaths, cb.resourcePaths) ||
+      !areDynamicColorsEqual(ca.dynamic, cb.dynamic)
+    ) {
+      return false;
+    }
+  }
+  return true;
+};
+
+const useStableValue = <T,>(
+  value: T,
+  isEqual: (prev: T, next: T) => boolean,
+): T => {
+  const ref = useRef<T>(value);
+  if (!isEqual(ref.current, value)) {
+    ref.current = value;
+  }
+  return ref.current;
+};
+
 const getIosInnerBorderStyle = (
   radii: number[] | undefined,
 ): ViewStyle | undefined => {
@@ -200,9 +295,16 @@ export const LinearGradient = forwardRef<View, LinearGradientProps>(
     },
     ref,
   ) {
-    const normalizedColors = useMemo(() => normalizeColors(colors), [colors]);
+    const rawNormalizedColors = useMemo(
+      () => normalizeColors(colors),
+      [colors],
+    );
+    const normalizedColors = useStableValue(
+      rawNormalizedColors,
+      areGradientColorsEqual,
+    );
 
-    const normalizedLocations = useMemo(() => {
+    const rawNormalizedLocations = useMemo(() => {
       if (!locations || !Array.isArray(colors)) {
         return undefined;
       }
@@ -213,12 +315,24 @@ export const LinearGradient = forwardRef<View, LinearGradientProps>(
       }
       return locations.slice(0, colors.length);
     }, [colors, locations]);
+    const normalizedLocations = useStableValue(
+      rawNormalizedLocations,
+      areNumbersEqual,
+    );
 
-    const borderRadii = useMemo(() => getAndroidBorderRadii(style), [style]);
+    const rawBorderRadii = useMemo(() => getAndroidBorderRadii(style), [style]);
+    const borderRadii = useStableValue(rawBorderRadii, areNumbersEqual);
     const iosInnerBorderStyle = useMemo(
       () =>
         Platform.OS === 'ios' ? getIosInnerBorderStyle(borderRadii) : undefined,
       [borderRadii],
+    );
+    const iosGradientStyle = useMemo(
+      () =>
+        iosInnerBorderStyle
+          ? [StyleSheet.absoluteFill, iosInnerBorderStyle]
+          : StyleSheet.absoluteFill,
+      [iosInnerBorderStyle],
     );
 
     const startPoint = convertPoint('start', start, DEFAULT_START);
@@ -253,10 +367,6 @@ export const LinearGradient = forwardRef<View, LinearGradientProps>(
         </View>
       );
     }
-
-    const iosGradientStyle = iosInnerBorderStyle
-      ? [StyleSheet.absoluteFill, iosInnerBorderStyle]
-      : StyleSheet.absoluteFill;
 
     return (
       <View ref={ref} {...otherProps} style={style}>
