@@ -63,3 +63,4 @@ ios/Podfile.lock
 ios/PrivacyInfo.xcprivacy
 
 dist/
+lib/

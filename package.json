@@ -1,7 +1,7 @@
 {
-  "name": "react-native-linear-gradient",
+  "name": "react-native-nitro-linear-gradient",
   "version": "3.0.0-beta.3",
-  "description": "A <LinearGradient> element for React Native",
+  "description": "A high-performance <LinearGradient> element for React Native powered by Nitro Modules",
   "main": "dist/index.js",
   "react-native": "src/index.ts",
   "types": "dist/index.d.ts",
@@ -19,10 +19,27 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/react-native-linear-gradient/react-native-linear-gradient.git"
+    "url": "https://github.com/singh29gurman/react-native-nitro-linear-gradient.git"
   },
-  "author": "Brent Vatne <brentvatne@gmail.com> (https://github.com/brentvatne)",
+  "homepage": "https://github.com/singh29gurman/react-native-nitro-linear-gradient#readme",
+  "bugs": {
+    "url": "https://github.com/singh29gurman/react-native-nitro-linear-gradient/issues"
+  },
+  "keywords": [
+    "react-native",
+    "linear-gradient",
+    "gradient",
+    "nitro",
+    "nitro-modules",
+    "nitrogen",
+    "fabric",
+    "new-architecture",
+    "ios",
+    "android"
+  ],
+  "author": "gurman singh <gurman29singh@gmail.com> (https://github.com/singh29gurman)",
   "contributors": [
+    "Brent Vatne <brentvatne@gmail.com> (https://github.com/brentvatne)",
     "Dmitry Gladkov <dmitry.gladkov@gmail.com> (https://github.com/dgladkov)",
     "Frieder Bluemle <frieder.bluemle@gmail.com> (https://github.com/friederbluemle)",
     "Gant Laborde <gant@infinite.red> (https://github.com/gantman)",
