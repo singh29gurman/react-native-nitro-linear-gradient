@@ -39,7 +39,7 @@
     "build": "bob build",
     "prepare": "bob build",
     "lint": "eslint .",
-    "test": "jest --passWithNoTests"
+    "test": "jest"
   },
   "repository": {
     "type": "git",

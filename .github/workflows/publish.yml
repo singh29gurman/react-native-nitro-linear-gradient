@@ -12,8 +12,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          cache: 'yarn'
+          node-version: 22
           registry-url: 'https://registry.npmjs.org'
       - run: yarn --frozen-lockfile
+      - run: yarn nitrogen:check
+      - run: yarn typecheck
+      - run: yarn test
       - run: yarn build
-      - run: npm publish --tag ${{ github.event.release.prerelease && 'next' || 'latest' }}
+      - run: npm publish --provenance --tag ${{ github.event.release.prerelease && 'next' || 'latest' }}

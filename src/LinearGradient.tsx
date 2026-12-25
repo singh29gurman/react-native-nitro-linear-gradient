@@ -44,14 +44,32 @@ export interface LinearGradientProps extends ViewProps {
   style?: StyleProp<ViewStyle>;
 }
 
-const NitroLinearGradientConfig: ViewConfig<LinearGradientViewProps> = require('../nitrogen/generated/shared/json/NitroLinearGradientConfig.json');
+export const NITRO_LINEAR_GRADIENT_CONFIG: ViewConfig<
+  LinearGradientViewProps & { hybridRef?: unknown }
+> = {
+  uiViewClassName: 'NitroLinearGradient',
+  supportsRawText: false,
+  bubblingEventTypes: {},
+  directEventTypes: {},
+  validAttributes: {
+    colors: true,
+    locations: true,
+    startPoint: true,
+    endPoint: true,
+    useAngle: true,
+    angleCenter: true,
+    angle: true,
+    borderRadii: true,
+    hybridRef: true,
+  },
+};
 
 const NativeLinearGradient = getHostComponent<
   LinearGradientViewProps,
   LinearGradientViewMethods
 >('NitroLinearGradient', () => ({
-  ...NitroLinearGradientConfig,
-  validAttributes: { ...NitroLinearGradientConfig.validAttributes },
+  ...NITRO_LINEAR_GRADIENT_CONFIG,
+  validAttributes: { ...NITRO_LINEAR_GRADIENT_CONFIG.validAttributes },
 }));
 
 const DEFAULT_START: Point = { x: 0.5, y: 0.0 };

@@ -1,0 +1,360 @@
+import React, { createRef, type ReactElement, type Ref } from 'react';
+import {
+  Platform,
+  StyleSheet,
+  type ColorValue,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
+import { getHostComponent } from 'react-native-nitro-modules';
+
+import generatedConfig from '../nitrogen/generated/shared/json/NitroLinearGradientConfig.json';
+
+jest.mock('react', () => {
+  const actual = jest.requireActual<typeof import('react')>('react');
+  return {
+    ...actual,
+    useMemo: (factory: () => unknown) => factory(),
+  };
+});
+
+jest.mock('react-native', () => {
+  function flattenStyle(style: unknown): Record<string, unknown> | undefined {
+    if (style === null || typeof style !== 'object') {
+      return undefined;
+    }
+    if (!Array.isArray(style)) {
+      return style as Record<string, unknown>;
+    }
+    const result: Record<string, unknown> = {};
+    for (const entry of style) {
+      const flattened = flattenStyle(entry);
+      if (flattened) {
+        Object.assign(result, flattened);
+      }
+    }
+    return result;
+  }
+
+  return {
+    Platform: { OS: 'ios' },
+    StyleSheet: {
+      absoluteFill: {
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        top: 0,
+        bottom: 0,
+      },
+      flatten: flattenStyle,
+    },
+    View: 'MockView',
+    processColor: (color: unknown) => {
+      if (typeof color !== 'string' && typeof color !== 'number') {
+        return undefined;
+      }
+      const normalizeRnColor = require('@react-native/normalize-colors');
+      const normalized: number | null = normalizeRnColor(color);
+      if (normalized === null || normalized === undefined) {
+        return undefined;
+      }
+      // eslint-disable-next-line no-bitwise
+      return ((normalized << 24) | (normalized >>> 8)) >>> 0;
+    },
+  };
+});
+
+jest.mock('react-native-nitro-modules', () => ({
+  getHostComponent: jest.fn(() => 'MockNitroLinearGradient'),
+}));
+
+import * as PackageIndex from '../src/index';
+import DefaultLinearGradient, {
+  LinearGradient,
+  NITRO_LINEAR_GRADIENT_CONFIG,
+  type LinearGradientProps,
+} from '../src/LinearGradient';
+
+type ForwardRefComponent<P> = {
+  render: (props: P, ref: Ref<unknown>) => ReactElement;
+};
+
+const renderGradient = (
+  props: LinearGradientProps,
+  ref: Ref<unknown> = null,
+): ReactElement<Record<string, unknown>> =>
+  (
+    LinearGradient as unknown as ForwardRefComponent<LinearGradientProps>
+  ).render(props, ref) as ReactElement<Record<string, unknown>>;
+
+const setPlatformOS = (os: 'ios' | 'android'): void => {
+  (Platform as { OS: string }).OS = os;
+};
+
+const mockGetHostComponent = getHostComponent as jest.Mock;
+const mockNativeComponent = 'MockNitroLinearGradient';
+
+describe('LinearGradient', () => {
+  let warnSpy: jest.SpyInstance;
+  let errorSpy: jest.SpyInstance;
+
+  beforeEach(() => {
+    setPlatformOS('ios');
+    warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    warnSpy.mockRestore();
+    errorSpy.mockRestore();
+  });
+
+  it('matches generated NitroLinearGradientConfig.json and clones validAttributes', () => {
+    expect(NITRO_LINEAR_GRADIENT_CONFIG).toEqual(generatedConfig);
+    expect(mockGetHostComponent).toHaveBeenCalledTimes(1);
+
+    const [componentName, getConfig] = mockGetHostComponent.mock.calls[0];
+    expect(componentName).toBe('NitroLinearGradient');
+
+    const configInstance = getConfig() as typeof NITRO_LINEAR_GRADIENT_CONFIG;
+    expect(configInstance).toEqual(generatedConfig);
+    expect(configInstance.validAttributes).not.toBe(
+      NITRO_LINEAR_GRADIENT_CONFIG.validAttributes,
+    );
+
+    const mutableAttrs = configInstance.validAttributes as Record<
+      string,
+      boolean
+    >;
+    mutableAttrs.colors = false;
+    expect(NITRO_LINEAR_GRADIENT_CONFIG.validAttributes.colors).toBe(true);
+  });
+
+  it('exposes matching named and default exports without leaking config', () => {
+    expect(LinearGradient).toBe(DefaultLinearGradient);
+    expect(PackageIndex.LinearGradient).toBe(LinearGradient);
+    expect(PackageIndex.default).toBe(LinearGradient);
+    expect('NITRO_LINEAR_GRADIENT_CONFIG' in PackageIndex).toBe(false);
+  });
+
+  it('provides a working jest mock for default, named, and CommonJS imports', () => {
+    const mockModule = require('../jest/linear-gradient-mock');
+    expect(mockModule.__esModule).toBe(true);
+    expect(mockModule.default).toBe(mockModule);
+    expect(mockModule.LinearGradient).toBe(mockModule);
+
+    const child = React.createElement('Child', null, 'hello');
+    const style = { flex: 1 };
+    const rendered = mockModule.LinearGradient({
+      testID: 'gradient-mock',
+      style,
+      colors: ['#000', '#fff'],
+      children: child,
+    });
+
+    expect(rendered.type).toBe('LinearGradient');
+    expect(rendered.props.testID).toBe('gradient-mock');
+    expect(rendered.props.style).toBe(style);
+    expect(rendered.props.colors).toEqual(['#000', '#fff']);
+    expect(rendered.props.children).toBe(child);
+  });
+
+  it('applies default gradient props when optional props are omitted', () => {
+    const element = renderGradient({
+      colors: ['#ff0000', '#0000ff'],
+    });
+
+    expect(element.type).toBe(mockNativeComponent);
+    expect(element.props.colors).toEqual([
+      { argb: 0xffff0000 },
+      { argb: 0xff0000ff },
+    ]);
+    expect(element.props.startPoint).toEqual({ x: 0.5, y: 0.0 });
+    expect(element.props.endPoint).toEqual({ x: 0.5, y: 1.0 });
+    expect(element.props.useAngle).toBe(false);
+    expect(element.props.angleCenter).toEqual({ x: 0.5, y: 0.5 });
+    expect(element.props.angle).toBe(45);
+    expect(element.props.locations).toBeUndefined();
+  });
+
+  it('handles locations matching, slicing, mismatch warning, omission, and non-array colors', () => {
+    const matched = renderGradient({
+      colors: ['#ff0000', '#00ff00', '#0000ff'],
+      locations: [0, 0.5, 1],
+    });
+    expect(matched.props.locations).toEqual([0, 0.5, 1]);
+    expect(warnSpy).not.toHaveBeenCalled();
+
+    const sliced = renderGradient({
+      colors: ['#ff0000', '#0000ff'],
+      locations: [0, 0.5, 1],
+    });
+    expect(sliced.props.locations).toEqual([0, 0.5]);
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+    expect(warnSpy).toHaveBeenCalledWith(
+      expect.stringContaining('arrays of the same length'),
+    );
+
+    const omitted = renderGradient({
+      colors: ['#ff0000', '#0000ff'],
+    });
+    expect(omitted.props.locations).toBeUndefined();
+
+    const nonArrayColors = renderGradient({
+      colors: '#ff0000' as unknown as ColorValue[],
+      locations: [0, 1],
+    });
+    expect(nonArrayColors.props.locations).toBeUndefined();
+    expect(errorSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('converts deprecated tuple points and warns once per prop name', () => {
+    const first = renderGradient({
+      colors: ['#ff0000', '#0000ff'],
+      start: [0, 0.25] as unknown as LinearGradientProps['start'],
+      end: [1, 0.75] as unknown as LinearGradientProps['end'],
+      angleCenter: [0.2, 0.8] as unknown as LinearGradientProps['angleCenter'],
+    });
+
+    expect(first.props.startPoint).toEqual({ x: 0, y: 0.25 });
+    expect(first.props.endPoint).toEqual({ x: 1, y: 0.75 });
+    expect(first.props.angleCenter).toEqual({ x: 0.2, y: 0.8 });
+    expect(warnSpy).toHaveBeenCalledTimes(3);
+
+    warnSpy.mockClear();
+    const second = renderGradient({
+      colors: ['#ff0000', '#0000ff'],
+      start: [0.1, 0.9] as unknown as LinearGradientProps['start'],
+    });
+    expect(second.props.startPoint).toEqual({ x: 0.1, y: 0.9 });
+    expect(warnSpy).not.toHaveBeenCalled();
+  });
+
+  it('wraps Android gradients in View and computes borderRadii with inset subtraction and sanitization', () => {
+    setPlatformOS('android');
+    const child = React.createElement('Text', null, 'Android');
+
+    const uniform = renderGradient({
+      colors: ['#ff0000', '#0000ff'],
+      testID: 'android-gradient',
+      style: { borderRadius: 12 },
+      children: child,
+    });
+    expect(uniform.type).toBe('MockView');
+    expect(uniform.props.testID).toBe('android-gradient');
+    expect(uniform.props.style).toEqual({ borderRadius: 12 });
+
+    const [uniformNative, uniformChild] = uniform.props.children as [
+      ReactElement<Record<string, unknown>>,
+      ReactElement,
+    ];
+    expect(uniformNative.type).toBe(mockNativeComponent);
+    expect(uniformNative.props.style).toBe(StyleSheet.absoluteFill);
+    expect(uniformNative.props.borderRadii).toEqual([
+      12, 12, 12, 12, 12, 12, 12, 12,
+    ]);
+    expect(uniformChild).toBe(child);
+
+    const perCornerStyle: StyleProp<ViewStyle> = [
+      {
+        borderRadius: 10,
+        borderWidth: 2,
+      },
+      {
+        borderTopLeftRadius: 20,
+        borderBottomRightRadius: 1,
+        borderTopWidth: 4,
+        borderLeftWidth: 6,
+      },
+    ];
+    const perCorner = renderGradient({
+      colors: ['#ff0000', '#0000ff'],
+      style: perCornerStyle,
+    });
+    const [perCornerNative] = perCorner.props.children as [
+      ReactElement<Record<string, unknown>>,
+      unknown,
+    ];
+    expect(perCornerNative.props.borderRadii).toEqual([
+      14, // TLx: 20 - 6
+      16, // TLy: 20 - 4
+      8, // TRx: 10 - 2
+      6, // TRy: 10 - 4
+      0, // BRx: max(0, 1 - 2)
+      0, // BRy: max(0, 1 - 2)
+      4, // BLx: 10 - 6
+      8, // BLy: 10 - 2
+    ]);
+
+    const sanitized = renderGradient({
+      colors: ['#ff0000', '#0000ff'],
+      style: {
+        borderRadius: Number.POSITIVE_INFINITY,
+        borderTopLeftRadius: -8,
+        borderTopRightRadius: Number.NaN,
+        borderBottomRightRadius: 6,
+        borderBottomWidth: -3,
+        borderRightWidth: Number.NaN,
+      },
+    });
+    const [sanitizedNative] = sanitized.props.children as [
+      ReactElement<Record<string, unknown>>,
+      unknown,
+    ];
+    expect(sanitizedNative.props.borderRadii).toEqual([0, 0, 0, 0, 6, 6, 0, 0]);
+
+    const allZero = renderGradient({
+      colors: ['#ff0000', '#0000ff'],
+      style: { borderRadius: 4, borderWidth: 4 },
+    });
+    const [allZeroNative] = allZero.props.children as [
+      ReactElement<Record<string, unknown>>,
+      unknown,
+    ];
+    expect(allZeroNative.props.borderRadii).toBeUndefined();
+  });
+
+  it('renders NativeLinearGradient directly on iOS with children and without borderRadii', () => {
+    setPlatformOS('ios');
+    const child = React.createElement('Text', null, 'iOS');
+    const style = { borderRadius: 16 };
+
+    const element = renderGradient({
+      colors: ['#ff0000', '#0000ff'],
+      testID: 'ios-gradient',
+      style,
+      children: child,
+    });
+
+    expect(element.type).toBe(mockNativeComponent);
+    expect(element.props.testID).toBe('ios-gradient');
+    expect(element.props.style).toBe(style);
+    expect(element.props.children).toBe(child);
+    expect('borderRadii' in element.props).toBe(false);
+  });
+
+  it('forwards refs to the host View on Android and NativeLinearGradient on iOS', () => {
+    const androidRef = createRef<unknown>();
+    setPlatformOS('android');
+    const androidElement = renderGradient(
+      { colors: ['#ff0000', '#0000ff'] },
+      androidRef,
+    );
+    const [androidNative] = androidElement.props.children as [
+      ReactElement<Record<string, unknown>>,
+      unknown,
+    ];
+    expect(androidElement.type).toBe('MockView');
+    expect(androidElement.props.ref).toBe(androidRef);
+    expect(androidNative.props.ref).toBeUndefined();
+
+    const iosRef = createRef<unknown>();
+    setPlatformOS('ios');
+    const iosElement = renderGradient(
+      { colors: ['#ff0000', '#0000ff'] },
+      iosRef,
+    );
+    expect(iosElement.type).toBe(mockNativeComponent);
+    expect(iosElement.props.ref).toBe(iosRef);
+  });
+});
