@@ -2,3 +2,5 @@ android/
 dist/
 example/
 ios/
+lib/
+nitrogen/generated/

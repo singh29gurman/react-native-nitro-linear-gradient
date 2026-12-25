@@ -1,19 +1,14 @@
 {
+  "extends": "@react-native/typescript-config",
   "compilerOptions": {
-    "target": "es2016",
-    "module": "commonjs",
-    "lib": ["ES2016"],
-    "jsx": "react",
-    "declaration": true,
-    "declarationMap": true,
-    "emitDeclarationOnly": true,
-    "outDir": "./dist",
-    "rootDir": "./src",
-    "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true,
+    "rootDir": ".",
+    "baseUrl": ".",
     "strict": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "noEmit": true,
+    "declaration": false,
+    "declarationMap": false
   },
   "include": ["src/**/*"],
-  "exclude": ["example/", "dist/", "node_modules/"]
+  "exclude": ["example", "lib", "dist", "node_modules", "nitrogen/generated"]
 }

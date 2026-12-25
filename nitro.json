@@ -1,0 +1,23 @@
+{
+  "cxxNamespace": ["nitrolineargradient"],
+  "ios": {
+    "iosModuleName": "NitroLinearGradient"
+  },
+  "android": {
+    "androidNamespace": ["nitrolineargradient"],
+    "androidCxxLibName": "NitroLinearGradient"
+  },
+  "autolinking": {
+    "NitroLinearGradient": {
+      "ios": {
+        "language": "swift",
+        "implementationClassName": "HybridLinearGradientView"
+      },
+      "android": {
+        "language": "kotlin",
+        "implementationClassName": "HybridLinearGradientView"
+      }
+    }
+  },
+  "ignorePaths": ["node_modules", "example", "lib"]
+}
