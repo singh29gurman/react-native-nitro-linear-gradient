@@ -14,7 +14,7 @@ class MainActivity : ReactActivity() {
 
   /**
    * Returns the instance of the [ReactActivityDelegate]. We use [DefaultReactActivityDelegate]
-   * which defaults to the New Architecture (always enabled in RN 0.89+).
+   * which defaults to the New Architecture (enabled in RN 0.88+).
    */
   override fun createReactActivityDelegate(): ReactActivityDelegate =
       DefaultReactActivityDelegate(this, mainComponentName)
