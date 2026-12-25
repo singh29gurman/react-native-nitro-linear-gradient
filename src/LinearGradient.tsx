@@ -1,19 +1,29 @@
-import React, { Component, createRef, RefObject, ReactNode } from 'react';
+import React, {
+  forwardRef,
+  useMemo,
+  type ComponentRef,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import {
   Platform,
-  processColor,
-  ProcessedColorValue,
   StyleSheet,
   View,
-  ViewProps,
-  StyleProp,
-  ViewStyle,
-  ColorValue,
+  type ColorValue,
+  type StyleProp,
+  type ViewProps,
+  type ViewStyle,
 } from 'react-native';
+import { getHostComponent, type ViewConfig } from 'react-native-nitro-modules';
 
-import NativeLinearGradient from './RNLinearGradientNativeComponent';
+import { normalizeColors } from './colors';
+import type {
+  LinearGradientViewMethods,
+  LinearGradientViewProps,
+  Point,
+} from './LinearGradient.nitro';
 
-export type Point = { x: number; y: number };
+export type { Point };
 
 export interface LinearGradientProps extends ViewProps {
   /** Array of colors to display, e.g. `['red', '#fff']` or `['#f0f', '#0ff']` */
@@ -34,161 +44,201 @@ export interface LinearGradientProps extends ViewProps {
   style?: StyleProp<ViewStyle>;
 }
 
-const isNewArch = () => (global as any).nativeFabricUIManager != null;
+const NitroLinearGradientConfig: ViewConfig<LinearGradientViewProps> = require('../nitrogen/generated/shared/json/NitroLinearGradientConfig.json');
+
+const NativeLinearGradient = getHostComponent<
+  LinearGradientViewProps,
+  LinearGradientViewMethods
+>('NitroLinearGradient', () => ({
+  ...NitroLinearGradientConfig,
+  validAttributes: { ...NitroLinearGradientConfig.validAttributes },
+}));
+
+const DEFAULT_START: Point = { x: 0.5, y: 0.0 };
+const DEFAULT_END: Point = { x: 0.5, y: 1.0 };
+const DEFAULT_ANGLE_CENTER: Point = { x: 0.5, y: 0.5 };
+
+const warnedTupleProps = new Set<string>();
+
+const isPointTuple = (
+  point: Point | readonly [number, number],
+): point is readonly [number, number] => Array.isArray(point);
 
 const convertPoint = (
   name: string,
-  point: Point | [number, number] | undefined,
-): Point | undefined => {
-  if (Array.isArray(point)) {
-    console.warn(
-      `LinearGradient '${name}' property should be an object with fields 'x' and 'y', ` +
-        'Array type is deprecated.',
-    );
-
-    return {
-      x: point[0],
-      y: point[1],
-    };
+  point: Point | readonly [number, number] | undefined,
+  fallback: Point,
+): Point => {
+  if (point == null) {
+    return fallback;
+  }
+  if (isPointTuple(point)) {
+    if (__DEV__ && !warnedTupleProps.has(name)) {
+      warnedTupleProps.add(name);
+      console.warn(
+        `LinearGradient '${name}' property should be an object with fields 'x' and 'y', ` +
+          'Array type is deprecated.',
+      );
+    }
+    return { x: point[0], y: point[1] };
   }
   return point;
 };
 
-type ProcessedColors = (ProcessedColorValue | null | undefined)[];
-
-const convertColors = (
-  colors: readonly ColorValue[],
-): readonly ColorValue[] | ProcessedColors => {
-  if (!Array.isArray(colors)) {
-    console.error(
-      "LinearGradient: 'colors' prop must be an array of color values. " +
-        `Received: ${
-          typeof colors === 'object' ? JSON.stringify(colors) : colors
-        } (${typeof colors})`,
-    );
-    return [];
+const sanitizeNonNegative = (value: unknown, fallback: number): number => {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return value > 0 ? value : 0;
   }
-
-  if (colors.length < 2) {
-    console.warn(
-      "LinearGradient: 'colors' prop should contain at least 2 colors. " +
-        `Received ${colors.length} color(s).`,
-    );
-  }
-
-  // New Architecture (Fabric) handles color conversion automatically in the C++ layer
-  if (isNewArch()) {
-    return colors;
-  }
-
-  // Old architecture (Paper) needs pre-processed colors (processColor)
-  return colors.map(processColor);
+  return fallback;
 };
 
-/**
- * Checks if value is a valid number. Otherwise, defaults to defaultValue.
- */
-const validNumber =
-  (defaultValue: number) =>
-  (value: unknown): number => {
-    return typeof value === 'number' ? value : defaultValue;
-  };
-
-const styles = StyleSheet.create({
-  absoluteFill: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    bottom: 0,
-    right: 0,
-  },
-});
-
-export default class LinearGradient extends Component<LinearGradientProps> {
-  gradientRef: RefObject<any> = createRef();
-
-  static defaultProps = {
-    start: { x: 0.5, y: 0.0 },
-    end: { x: 0.5, y: 1.0 },
-  };
-
-  setNativeProps(props: Partial<LinearGradientProps>): void {
-    this.gradientRef.current?.setNativeProps(props);
+const getAndroidBorderRadii = (
+  style: StyleProp<ViewStyle>,
+): number[] | undefined => {
+  const flatStyle = StyleSheet.flatten(style);
+  if (!flatStyle) {
+    return undefined;
   }
 
-  render() {
-    const {
+  const baseRadius = sanitizeNonNegative(flatStyle.borderRadius, 0);
+  const topLeft = sanitizeNonNegative(
+    flatStyle.borderTopLeftRadius,
+    baseRadius,
+  );
+  const topRight = sanitizeNonNegative(
+    flatStyle.borderTopRightRadius,
+    baseRadius,
+  );
+  const bottomRight = sanitizeNonNegative(
+    flatStyle.borderBottomRightRadius,
+    baseRadius,
+  );
+  const bottomLeft = sanitizeNonNegative(
+    flatStyle.borderBottomLeftRadius,
+    baseRadius,
+  );
+
+  const baseBorderWidth = sanitizeNonNegative(flatStyle.borderWidth, 0);
+  const topWidth = sanitizeNonNegative(
+    flatStyle.borderTopWidth,
+    baseBorderWidth,
+  );
+  const rightWidth = sanitizeNonNegative(
+    flatStyle.borderRightWidth,
+    baseBorderWidth,
+  );
+  const bottomWidth = sanitizeNonNegative(
+    flatStyle.borderBottomWidth,
+    baseBorderWidth,
+  );
+  const leftWidth = sanitizeNonNegative(
+    flatStyle.borderLeftWidth,
+    baseBorderWidth,
+  );
+
+  // Format for Android's Path.addRoundRect():
+  // [TLx, TLy, TRx, TRy, BRx, BRy, BLx, BLy]
+  // Subtract per-axis border widths so inner corners stay tangent to the border box.
+  const radii = [
+    Math.max(0, topLeft - leftWidth),
+    Math.max(0, topLeft - topWidth),
+    Math.max(0, topRight - rightWidth),
+    Math.max(0, topRight - topWidth),
+    Math.max(0, bottomRight - rightWidth),
+    Math.max(0, bottomRight - bottomWidth),
+    Math.max(0, bottomLeft - leftWidth),
+    Math.max(0, bottomLeft - bottomWidth),
+  ];
+
+  return radii.some(r => r > 0) ? radii : undefined;
+};
+
+export const LinearGradient = forwardRef<View, LinearGradientProps>(
+  function LinearGradientImpl(
+    {
       children,
       colors,
-      end,
+      end = DEFAULT_END,
       locations,
-      useAngle,
-      angleCenter,
-      angle,
-      start,
+      useAngle = false,
+      angleCenter = DEFAULT_ANGLE_CENTER,
+      angle = 45,
+      start = DEFAULT_START,
       style,
       ...otherProps
-    } = this.props;
+    },
+    ref,
+  ) {
+    const normalizedColors = useMemo(() => normalizeColors(colors), [colors]);
 
-    if (colors && locations && colors.length !== locations.length) {
-      console.warn(
-        'LinearGradient colors and locations props should be arrays of the same length',
-      );
-    }
+    const normalizedLocations = useMemo(() => {
+      if (!locations || !Array.isArray(colors)) {
+        return undefined;
+      }
+      if (__DEV__ && colors.length !== locations.length) {
+        console.warn(
+          'LinearGradient colors and locations props should be arrays of the same length',
+        );
+      }
+      return locations.slice(0, colors.length);
+    }, [colors, locations]);
 
-    const gradientProps = {
-      startPoint: convertPoint('start', start),
-      endPoint: convertPoint('end', end),
-      colors: convertColors(colors),
-      locations: locations ? locations.slice(0, colors.length) : null,
-      useAngle,
-      angleCenter: convertPoint('angleCenter', angleCenter),
-      angle,
-    };
+    const borderRadii = useMemo(
+      () =>
+        Platform.OS === 'android' ? getAndroidBorderRadii(style) : undefined,
+      [style],
+    );
 
-    // Android requires a View wrapper to support borderRadius
+    const startPoint = convertPoint('start', start, DEFAULT_START);
+    const endPoint = convertPoint('end', end, DEFAULT_END);
+    const resolvedAngleCenter = convertPoint(
+      'angleCenter',
+      angleCenter,
+      DEFAULT_ANGLE_CENTER,
+    );
+
+    // Android requires a View wrapper to support borderRadius and clipping
     // https://github.com/facebook/react-native/issues/3198
     if (Platform.OS === 'android') {
-      const flatStyle = StyleSheet.flatten(style) ?? {};
-      const borderRadius =
-        typeof flatStyle.borderRadius === 'number' ? flatStyle.borderRadius : 0;
-      const validRadius = validNumber(borderRadius);
-
-      // Format for Android's Path.addRoundRect():
-      // http://developer.android.com/reference/android/graphics/Path.html#addRoundRect
-      const borderRadiiPerCorner = [
-        validRadius(flatStyle.borderTopLeftRadius),
-        validRadius(flatStyle.borderTopLeftRadius),
-        validRadius(flatStyle.borderTopRightRadius),
-        validRadius(flatStyle.borderTopRightRadius),
-        validRadius(flatStyle.borderBottomRightRadius),
-        validRadius(flatStyle.borderBottomRightRadius),
-        validRadius(flatStyle.borderBottomLeftRadius),
-        validRadius(flatStyle.borderBottomLeftRadius),
-      ];
-
       return (
-        <View ref={this.gradientRef} {...otherProps} style={style}>
+        <View ref={ref} {...otherProps} style={style}>
           <NativeLinearGradient
-            style={styles.absoluteFill}
-            {...(gradientProps as any)}
-            borderRadii={borderRadiiPerCorner}
+            style={StyleSheet.absoluteFill}
+            colors={normalizedColors}
+            locations={normalizedLocations}
+            startPoint={startPoint}
+            endPoint={endPoint}
+            useAngle={useAngle}
+            angleCenter={resolvedAngleCenter}
+            angle={angle}
+            borderRadii={borderRadii}
           />
           {children}
         </View>
       );
     }
 
-    // iOS renders the native gradient directly
+    // iOS renders the native gradient directly.
+    // Both View and NativeLinearGradient expose ReactNativeElement host refs.
     return (
       <NativeLinearGradient
-        ref={this.gradientRef}
+        ref={ref as unknown as Ref<ComponentRef<typeof NativeLinearGradient>>}
         {...otherProps}
-        style={style as any}
-        {...(gradientProps as any)}
+        style={style}
+        colors={normalizedColors}
+        locations={normalizedLocations}
+        startPoint={startPoint}
+        endPoint={endPoint}
+        useAngle={useAngle}
+        angleCenter={resolvedAngleCenter}
+        angle={angle}
       >
         {children}
       </NativeLinearGradient>
     );
-  }
-}
+  },
+);
+
+LinearGradient.displayName = 'LinearGradient';
+
+export default LinearGradient;

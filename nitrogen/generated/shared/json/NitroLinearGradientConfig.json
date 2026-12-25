@@ -1,0 +1,17 @@
+{
+  "uiViewClassName": "NitroLinearGradient",
+  "supportsRawText": false,
+  "bubblingEventTypes": {},
+  "directEventTypes": {},
+  "validAttributes": {
+    "colors": true,
+    "locations": true,
+    "startPoint": true,
+    "endPoint": true,
+    "useAngle": true,
+    "angleCenter": true,
+    "angle": true,
+    "borderRadii": true,
+    "hybridRef": true
+  }
+}
