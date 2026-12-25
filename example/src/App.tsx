@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  ImageBackground,
   SafeAreaView,
   ScrollView,
   StatusBar,
@@ -10,12 +9,14 @@ import {
 } from 'react-native';
 
 import type { PropsWithChildren } from 'react';
-import LinearGradient from 'react-native-linear-gradient';
+import LinearGradient from 'react-native-nitro-linear-gradient';
 
 import AngleGradient from './AngleGradient';
 import AnimatedGradient from './AnimatedGradient';
+import EdgeCasesGradient from './EdgeCasesGradient';
 import GradientButtons from './GradientButtons';
 import GradientTimer from './GradientTimer';
+import RecyclingGradientList from './RecyclingGradientList';
 import SimpleGradient from './SimpleGradient';
 
 const pkg = require('../package.json');
@@ -46,24 +47,22 @@ const App = () => {
         barStyle={'dark-content'}
         translucent={true}
       />
-      <ImageBackground
-        source={require('react-native/Libraries/NewAppScreen/components/logo.png')}
-        style={styles.titleContainer}
-        imageStyle={styles.logo}
-      >
-        <View style={styles.badge}>
-          <Text style={styles.badgeText}>
-            React Native {rnVersion} ({jsEngine}; {uiManager})
-          </Text>
-        </View>
+      <View style={styles.titleContainer}>
         <LinearGradient
-          colors={['#ffffff00', '#fff']}
-          locations={[0.5, 1]}
+          colors={['#dbeafe', '#ffffff']}
+          locations={[0, 1]}
           style={styles.titleGradient}
         >
-          <Text style={styles.titleText}>react-native-linear-gradient</Text>
+          <View style={styles.badge}>
+            <Text style={styles.badgeText}>
+              React Native {rnVersion} ({jsEngine}; {uiManager})
+            </Text>
+          </View>
+          <Text style={styles.titleText}>
+            react-native-nitro-linear-gradient
+          </Text>
         </LinearGradient>
-      </ImageBackground>
+      </View>
       <ScrollView contentInsetAdjustmentBehavior="automatic">
         <Section title="Simple Gradient">
           <SimpleGradient />
@@ -79,6 +78,12 @@ const App = () => {
         </Section>
         <Section title="Gradient Buttons">
           <GradientButtons />
+        </Section>
+        <Section title="Edge Cases & Parity">
+          <EdgeCasesGradient />
+        </Section>
+        <Section title="Recycling Stress List (60 Items)">
+          <RecyclingGradientList />
         </Section>
       </ScrollView>
     </SafeAreaView>
@@ -98,12 +103,6 @@ const styles = StyleSheet.create({
     height: 96,
     justifyContent: 'center',
   },
-  logo: {
-    marginLeft: -48,
-    marginTop: -48,
-    opacity: 0.2,
-    width: '55%',
-  },
   titleText: {
     color: 'black',
     fontSize: 20,
@@ -113,6 +112,8 @@ const styles = StyleSheet.create({
   badge: {
     alignSelf: 'flex-end',
     position: 'absolute',
+    right: 0,
+    top: 0,
   },
   badgeText: {
     color: '#777',

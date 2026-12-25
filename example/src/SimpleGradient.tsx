@@ -1,7 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 
-import LinearGradient from 'react-native-linear-gradient';
+import LinearGradient from 'react-native-nitro-linear-gradient';
 
 import { styles } from './styles';
 

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AppState, Pressable, Text, View } from 'react-native';
 
 import Slider from '@react-native-community/slider';
-import LinearGradient from 'react-native-linear-gradient';
+import LinearGradient from 'react-native-nitro-linear-gradient';
 
 import { styles } from './styles';
 

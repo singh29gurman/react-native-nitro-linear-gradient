@@ -1,0 +1,335 @@
+import React, { useState } from 'react';
+import {
+  type ColorValue,
+  DynamicColorIOS,
+  Platform,
+  PlatformColor,
+  Pressable,
+  StyleSheet,
+  Text,
+  useColorScheme,
+  View,
+} from 'react-native';
+
+import LinearGradient from 'react-native-nitro-linear-gradient';
+
+const LOCATION_PRESETS: ReadonlyArray<{
+  label: string;
+  locations: readonly number[] | undefined;
+}> = [
+  { label: 'undefined (even)', locations: undefined },
+  { label: '[0, 0.2, 0.8]', locations: [0, 0.2, 0.8] },
+  { label: '[0.4, 0.5, 0.6]', locations: [0.4, 0.5, 0.6] },
+  { label: 'undefined (reset)', locations: undefined },
+];
+
+type BoundaryPreset = {
+  label: string;
+  colors: readonly ColorValue[];
+  zeroBounds?: boolean;
+};
+
+const BOUNDARY_PRESETS: readonly BoundaryPreset[] = [
+  { label: 'Normal (2 colors)', colors: ['#6366f1', '#22d3ee'] },
+  { label: '0 colors ([])', colors: [] },
+  { label: '1 color', colors: ['#10b981'] },
+  { label: "Invalid ('not-a-color')", colors: ['not-a-color', '#10b981'] },
+  {
+    label: '0×0 bounds',
+    colors: ['#6366f1', '#22d3ee'],
+    zeroBounds: true,
+  },
+];
+
+const PLATFORM_COLORS: readonly ColorValue[] = Platform.select<
+  () => ColorValue[]
+>({
+  ios: () => [
+    DynamicColorIOS({ light: '#1d4ed8', dark: '#60a5fa' }),
+    PlatformColor('systemTealColor'),
+  ],
+  android: () => [
+    PlatformColor('?attr/colorPrimary'),
+    PlatformColor('?android:attr/colorBackground'),
+  ],
+  default: () => ['#1d4ed8', '#14b8a6'],
+})();
+
+const EdgeCasesGradient = () => {
+  const colorScheme = useColorScheme();
+  const [locationIndex, setLocationIndex] = useState(0);
+  const [boundaryIndex, setBoundaryIndex] = useState(0);
+
+  const activeLocations = LOCATION_PRESETS[locationIndex];
+  const activeBoundary = BOUNDARY_PRESETS[boundaryIndex];
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.label}>
+        Dynamic locations: {activeLocations.label} (tap to cycle)
+      </Text>
+      <Pressable
+        onPress={() =>
+          setLocationIndex(prev => (prev + 1) % LOCATION_PRESETS.length)
+        }
+      >
+        <LinearGradient
+          colors={['#ef4444', '#facc15', '#3b82f6']}
+          end={{ x: 1, y: 0.5 }}
+          locations={activeLocations.locations}
+          start={{ x: 0, y: 0.5 }}
+          style={styles.wideBar}
+        >
+          <Text style={styles.overlayText}>{activeLocations.label}</Text>
+        </LinearGradient>
+      </Pressable>
+
+      <Text style={styles.label}>
+        PlatformColor / DynamicColorIOS (appearance: {colorScheme ?? 'unknown'})
+      </Text>
+      <LinearGradient
+        colors={PLATFORM_COLORS}
+        end={{ x: 1, y: 0 }}
+        start={{ x: 0, y: 0 }}
+        style={styles.wideBar}
+      >
+        <Text style={styles.overlayText}>
+          {Platform.OS === 'ios'
+            ? 'DynamicColorIOS → systemTealColor'
+            : 'colorPrimary → colorBackground'}
+        </Text>
+      </LinearGradient>
+
+      <Text style={styles.label}>
+        Asymmetric borderRadius + borderWidth (32 / 4 / 32 / 12, border 4)
+      </Text>
+      <LinearGradient
+        colors={['#7c3aed', '#06b6d4']}
+        end={{ x: 1, y: 1 }}
+        start={{ x: 0, y: 0 }}
+        style={styles.asymmetricCard}
+      >
+        <Text style={styles.overlayText}>Asymmetric rounded card</Text>
+      </LinearGradient>
+
+      <Text style={styles.label}>Angles & non-square aspect ratio</Text>
+      <View style={styles.row}>
+        <View style={styles.swatchItem}>
+          <LinearGradient
+            angle={-45}
+            colors={['#ec4899', '#8b5cf6']}
+            style={styles.squareSwatch}
+            useAngle
+          />
+          <Text style={styles.caption}>-45°</Text>
+        </View>
+        <View style={styles.swatchItem}>
+          <LinearGradient
+            angle={405}
+            colors={['#ec4899', '#8b5cf6']}
+            style={styles.squareSwatch}
+            useAngle
+          />
+          <Text style={styles.caption}>405°</Text>
+        </View>
+        <View style={styles.swatchItem}>
+          <LinearGradient
+            angle={120}
+            angleCenter={{ x: 0.2, y: 0.8 }}
+            colors={['#f97316', '#fde047', '#0f766e']}
+            style={styles.squareSwatch}
+            useAngle
+          />
+          <Text style={styles.caption}>center (0.2, 0.8)</Text>
+        </View>
+      </View>
+      <LinearGradient
+        angle={45}
+        colors={['#06b6d4', '#1e3a8a']}
+        style={styles.rectSwatch}
+        useAngle
+      >
+        <Text style={styles.overlayText}>240×60 @ 45°</Text>
+      </LinearGradient>
+
+      <Text style={styles.label}>
+        Alpha parity: transparent vs #FFFFFF00 (white & dark backgrounds)
+      </Text>
+      <View style={styles.row}>
+        <View style={[styles.alphaCard, styles.lightBg]}>
+          <LinearGradient
+            colors={['#ef4444', 'transparent']}
+            end={{ x: 1, y: 0 }}
+            start={{ x: 0, y: 0 }}
+            style={styles.alphaStrip}
+          >
+            <Text style={styles.lightCardText}>transparent</Text>
+          </LinearGradient>
+          <LinearGradient
+            colors={['#ef4444', '#FFFFFF00']}
+            end={{ x: 1, y: 0 }}
+            start={{ x: 0, y: 0 }}
+            style={styles.alphaStrip}
+          >
+            <Text style={styles.lightCardText}>#FFFFFF00</Text>
+          </LinearGradient>
+        </View>
+        <View style={[styles.alphaCard, styles.darkBg]}>
+          <LinearGradient
+            colors={['#ef4444', 'transparent']}
+            end={{ x: 1, y: 0 }}
+            start={{ x: 0, y: 0 }}
+            style={styles.alphaStrip}
+          >
+            <Text style={styles.darkCardText}>transparent</Text>
+          </LinearGradient>
+          <LinearGradient
+            colors={['#ef4444', '#FFFFFF00']}
+            end={{ x: 1, y: 0 }}
+            start={{ x: 0, y: 0 }}
+            style={styles.alphaStrip}
+          >
+            <Text style={styles.darkCardText}>#FFFFFF00</Text>
+          </LinearGradient>
+        </View>
+      </View>
+
+      <Text style={styles.label}>
+        Boundary safety: {activeBoundary.label} (tap to cycle)
+      </Text>
+      <Pressable
+        onPress={() =>
+          setBoundaryIndex(prev => (prev + 1) % BOUNDARY_PRESETS.length)
+        }
+        style={styles.boundaryFrame}
+      >
+        <LinearGradient
+          colors={activeBoundary.colors}
+          style={
+            activeBoundary.zeroBounds ? styles.zeroBounds : styles.boundaryFill
+          }
+        />
+        <Text style={styles.boundaryText}>{activeBoundary.label}</Text>
+      </Pressable>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    gap: 6,
+  },
+  label: {
+    color: '#1f2937',
+    fontSize: 13,
+    fontWeight: '600',
+    marginTop: 6,
+  },
+  wideBar: {
+    borderRadius: 8,
+    height: 44,
+    justifyContent: 'center',
+    overflow: 'hidden',
+    paddingHorizontal: 12,
+  },
+  overlayText: {
+    color: '#ffffff',
+    fontSize: 13,
+    fontWeight: '600',
+    textShadowColor: 'rgba(0, 0, 0, 0.5)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2,
+  },
+  asymmetricCard: {
+    alignItems: 'center',
+    borderBottomLeftRadius: 12,
+    borderBottomRightRadius: 32,
+    borderColor: '#111827',
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 4,
+    borderWidth: 4,
+    height: 68,
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  row: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  swatchItem: {
+    alignItems: 'center',
+  },
+  squareSwatch: {
+    borderRadius: 6,
+    height: 76,
+    overflow: 'hidden',
+    width: 76,
+  },
+  caption: {
+    color: '#374151',
+    fontSize: 11,
+    marginTop: 2,
+  },
+  rectSwatch: {
+    alignItems: 'center',
+    borderRadius: 6,
+    height: 60,
+    justifyContent: 'center',
+    marginTop: 4,
+    overflow: 'hidden',
+    width: 240,
+  },
+  alphaCard: {
+    borderColor: '#d1d5db',
+    borderRadius: 6,
+    borderWidth: 1,
+    flex: 1,
+    gap: 4,
+    padding: 6,
+  },
+  lightBg: {
+    backgroundColor: '#ffffff',
+  },
+  darkBg: {
+    backgroundColor: '#111827',
+  },
+  alphaStrip: {
+    height: 28,
+    justifyContent: 'center',
+    paddingHorizontal: 8,
+  },
+  lightCardText: {
+    color: '#111827',
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  darkCardText: {
+    color: '#f9fafb',
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  boundaryFrame: {
+    alignItems: 'center',
+    borderColor: '#6b7280',
+    borderRadius: 6,
+    borderStyle: 'dashed',
+    borderWidth: 1,
+    height: 44,
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  boundaryFill: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  zeroBounds: {
+    height: 0,
+    width: 0,
+  },
+  boundaryText: {
+    color: '#111827',
+    fontSize: 13,
+    fontWeight: '600',
+  },
+});
+
+export default EdgeCasesGradient;

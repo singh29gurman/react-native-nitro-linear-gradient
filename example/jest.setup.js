@@ -2,4 +2,4 @@
 
 import mockRNLinearGradient from '../jest/linear-gradient-mock';
 
-jest.mock('react-native-linear-gradient', () => mockRNLinearGradient);
+jest.mock('react-native-nitro-linear-gradient', () => mockRNLinearGradient);

@@ -1,10 +1,9 @@
-// prettier-ignore
 {
-  "extends": "@react-native/typescript-config/tsconfig.json",
+  "extends": "@react-native/typescript-config",
   "compilerOptions": {
     "paths": {
-      "react-native-linear-gradient": ["../src"]
+      "react-native-nitro-linear-gradient": ["../src"]
     },
     "forceConsistentCasingInFileNames": true
-  },
+  }
 }

@@ -1,8 +1,8 @@
 import React, { Component } from 'react';
 import { Animated, Easing } from 'react-native';
 
-import type { LinearGradientProps } from 'react-native-linear-gradient';
-import NativeLinearGradient from 'react-native-linear-gradient';
+import type { LinearGradientProps } from 'react-native-nitro-linear-gradient';
+import NativeLinearGradient from 'react-native-nitro-linear-gradient';
 
 class LinearGradient extends Component<Record<string, unknown>> {
   render() {
