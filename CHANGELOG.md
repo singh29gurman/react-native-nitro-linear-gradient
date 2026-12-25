@@ -1,5 +1,37 @@
 # ChangeLog
 
+## Unreleased (1.0.0)
+
+Community-maintained rewrite of `react-native-linear-gradient` powered by **Nitro Modules (`HybridView`)** under the existing MIT License (`Copyright (c) 2016 React Native Community`). Credits to Brent Vatne, React Native Community, and original `react-native-linear-gradient` contributors.
+
+### Added / Changed
+
+- Rewrote the library as a Nitro `HybridView` (`nitrogen@0.37.2`, `react-native-nitro-modules@0.37.2`) with generated C++/Swift/Kotlin bindings and autolinking (`NitroLinearGradient`).
+- Reimplemented iOS in Swift using GPU-backed `CAGradientLayer` (`HybridLinearGradientView`, `LinearGradientLayerView`, `ColorResolver`, `LinearGradientMath`) with `CATransaction.setDisableActions(true)`, targeting iOS `15.1+`.
+- Reimplemented Android in Kotlin with batched `LinearGradient` shader updates (`HybridLinearGradientView`, `LinearGradientView`, `ColorResolver`, `LinearGradientMath`) and CMake/Prefab C++20 autolinking (`minSdk 24+`).
+- Added `RecyclableView` (`prepareForRecycle()`) support on both platforms.
+- Exported both default and named `LinearGradient` exports plus `LinearGradientProps` and `Point` TypeScript types, built with `react-native-builder-bob@0.44.2` (CJS, ESM, `.d.ts`).
+- Updated `README.md` with compatibility matrix, installation, examples, props reference, migration guide, Jest setup, troubleshooting, and development scripts.
+
+### Fixed
+
+- Added equality guards in Swift and Kotlin `HybridView` setters to eliminate redundant layer/shader redraws.
+- Batched multi-prop updates through Nitro `beforeUpdate()` / `afterUpdate()` so the gradient updates once per commit.
+- Fixed Android `locations` reset when cleared back to `undefined`/`null`.
+- Fixed iOS division-by-zero when `colors.length === 1` and prevented nil-color crashes by falling back to `.clear`.
+- Fixed `DynamicColorIOS` handling in JS by avoiding double `processColor()` calls on already-converted numeric ARGB sub-colors, and added trait/configuration change observers for adaptive colors.
+- Converted JS unsigned 32-bit ARGB numbers safely on Android (`argb.toLong().toInt()`) so alpha values `>= 0x80` are not clamped to `Int.MAX_VALUE`.
+- Switched angle math to `Double` precision with cardinal-angle snapping (`1e-6` epsilon) on both platforms to avoid `tan()` asymptotes.
+- Subtracted per-axis `borderWidth` values from corner radii on Android so inner rounded corners stay tangent to the border box.
+
+### Breaking Changes
+
+- Requires **React Native `>= 0.84.0`** (New Architecture / Fabric only) and **`react-native-nitro-modules >= 0.37.0`**.
+- Drops support for **Old Architecture (Paper)**, **`tvOS`**, **Windows**, and **Web** (use `react-native-web-linear-gradient` for Web and `react-native-linear-gradient` for legacy/tvOS/Windows/Old Arch).
+- Minimum platform versions: **iOS `15.1+`** and **Android `minSdk 24+`**.
+- Removed `setNativeProps` (deprecated in Fabric).
+- Deprecated `[x, y]` array points for `start`, `end`, and `angleCenter` now warn once per prop in `__DEV__` (same `__DEV__`-only behavior for `< 2` colors and mismatched `colors`/`locations` lengths).
+
 ## 2.8.3 - 2023-09-06
 
 - Modernize BVLinearGradientLayer to use UIGraphicsImageRenderer
