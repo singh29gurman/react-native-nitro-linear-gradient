@@ -16,7 +16,7 @@ enum LinearGradientMath {
     forAngle bearingDegrees: Double,
     center: CGPoint,
     size: CGSize
-  ) -> (start: CGPoint, end: CGPoint) {
+  ) -> (start: CGPoint, end: CGPoint)? {
     guard
       bearingDegrees.isFinite,
       center.x.isFinite,
@@ -26,7 +26,7 @@ enum LinearGradientMath {
       size.width > 0,
       size.height > 0
     else {
-      return (defaultStartPoint, defaultEndPoint)
+      return nil
     }
 
     // Convert bearing degrees (N = 0, E = 90) to cartesian degrees (N = 90, E = 0)

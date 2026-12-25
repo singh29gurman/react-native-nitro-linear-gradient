@@ -164,57 +164,91 @@ describe('LinearGradient', () => {
       colors: ['#ff0000', '#0000ff'],
     });
 
-    expect(element.type).toBe(mockNativeComponent);
-    expect(element.props.colors).toEqual([
+    expect(element.type).toBe('MockView');
+    const [nativeElement] = element.props.children as [
+      ReactElement<Record<string, unknown>>,
+      unknown,
+    ];
+    expect(nativeElement.type).toBe(mockNativeComponent);
+    expect(nativeElement.props.colors).toEqual([
       { argb: 0xffff0000 },
       { argb: 0xff0000ff },
     ]);
-    expect(element.props.startPoint).toEqual({ x: 0.5, y: 0.0 });
-    expect(element.props.endPoint).toEqual({ x: 0.5, y: 1.0 });
-    expect(element.props.useAngle).toBe(false);
-    expect(element.props.angleCenter).toEqual({ x: 0.5, y: 0.5 });
-    expect(element.props.angle).toBe(45);
-    expect(element.props.locations).toBeUndefined();
+    expect(nativeElement.props.startPoint).toEqual({ x: 0.5, y: 0.0 });
+    expect(nativeElement.props.endPoint).toEqual({ x: 0.5, y: 1.0 });
+    expect(nativeElement.props.useAngle).toBe(false);
+    expect(nativeElement.props.angleCenter).toEqual({ x: 0.5, y: 0.5 });
+    expect(nativeElement.props.angle).toBe(45);
+    expect(nativeElement.props.locations).toEqual([]);
   });
 
   it('handles locations matching, slicing, mismatch warning, omission, and non-array colors', () => {
-    const matched = renderGradient({
-      colors: ['#ff0000', '#00ff00', '#0000ff'],
-      locations: [0, 0.5, 1],
-    });
+    const getNative = (el: ReactElement<Record<string, unknown>>) =>
+      (
+        el.props.children as [ReactElement<Record<string, unknown>>, unknown]
+      )[0];
+
+    const matched = getNative(
+      renderGradient({
+        colors: ['#ff0000', '#00ff00', '#0000ff'],
+        locations: [0, 0.5, 1],
+      }),
+    );
     expect(matched.props.locations).toEqual([0, 0.5, 1]);
     expect(warnSpy).not.toHaveBeenCalled();
 
-    const sliced = renderGradient({
-      colors: ['#ff0000', '#0000ff'],
-      locations: [0, 0.5, 1],
-    });
+    const sliced = getNative(
+      renderGradient({
+        colors: ['#ff0000', '#0000ff'],
+        locations: [0, 0.5, 1],
+      }),
+    );
     expect(sliced.props.locations).toEqual([0, 0.5]);
     expect(warnSpy).toHaveBeenCalledTimes(1);
     expect(warnSpy).toHaveBeenCalledWith(
       expect.stringContaining('arrays of the same length'),
     );
 
-    const omitted = renderGradient({
-      colors: ['#ff0000', '#0000ff'],
-    });
-    expect(omitted.props.locations).toBeUndefined();
+    const omitted = getNative(
+      renderGradient({
+        colors: ['#ff0000', '#0000ff'],
+      }),
+    );
+    expect(omitted.props.locations).toEqual([]);
 
-    const nonArrayColors = renderGradient({
-      colors: '#ff0000' as unknown as ColorValue[],
-      locations: [0, 1],
-    });
-    expect(nonArrayColors.props.locations).toBeUndefined();
+    const omittedAgain = getNative(
+      renderGradient({
+        colors: ['#ff0000', '#0000ff'],
+      }),
+    );
+    expect(omittedAgain.props.locations).toBe(omitted.props.locations);
+
+    const nonArrayColors = getNative(
+      renderGradient({
+        colors: '#ff0000' as unknown as ColorValue[],
+        locations: [0, 1],
+      }),
+    );
+    expect(nonArrayColors.props.locations).toEqual([]);
     expect(errorSpy).toHaveBeenCalledTimes(1);
   });
 
   it('converts deprecated tuple points and warns once per prop name', () => {
-    const first = renderGradient({
-      colors: ['#ff0000', '#0000ff'],
-      start: [0, 0.25] as unknown as LinearGradientProps['start'],
-      end: [1, 0.75] as unknown as LinearGradientProps['end'],
-      angleCenter: [0.2, 0.8] as unknown as LinearGradientProps['angleCenter'],
-    });
+    const getNative = (el: ReactElement<Record<string, unknown>>) =>
+      (
+        el.props.children as [ReactElement<Record<string, unknown>>, unknown]
+      )[0];
+
+    const first = getNative(
+      renderGradient({
+        colors: ['#ff0000', '#0000ff'],
+        start: [0, 0.25] as unknown as LinearGradientProps['start'],
+        end: [1, 0.75] as unknown as LinearGradientProps['end'],
+        angleCenter: [
+          0.2, 0.8,
+        ] as unknown as LinearGradientProps['angleCenter'],
+      }),
+    );
 
     expect(first.props.startPoint).toEqual({ x: 0, y: 0.25 });
     expect(first.props.endPoint).toEqual({ x: 1, y: 0.75 });
@@ -222,10 +256,12 @@ describe('LinearGradient', () => {
     expect(warnSpy).toHaveBeenCalledTimes(3);
 
     warnSpy.mockClear();
-    const second = renderGradient({
-      colors: ['#ff0000', '#0000ff'],
-      start: [0.1, 0.9] as unknown as LinearGradientProps['start'],
-    });
+    const second = getNative(
+      renderGradient({
+        colors: ['#ff0000', '#0000ff'],
+        start: [0.1, 0.9] as unknown as LinearGradientProps['start'],
+      }),
+    );
     expect(second.props.startPoint).toEqual({ x: 0.1, y: 0.9 });
     expect(warnSpy).not.toHaveBeenCalled();
   });
@@ -311,13 +347,13 @@ describe('LinearGradient', () => {
       ReactElement<Record<string, unknown>>,
       unknown,
     ];
-    expect(allZeroNative.props.borderRadii).toBeUndefined();
+    expect(allZeroNative.props.borderRadii).toEqual([]);
   });
 
-  it('renders NativeLinearGradient directly on iOS with children and without borderRadii', () => {
+  it('wraps iOS gradients in View above children and mirrors corner radii without borderRadii prop', () => {
     setPlatformOS('ios');
     const child = React.createElement('Text', null, 'iOS');
-    const style = { borderRadius: 16 };
+    const style = { borderRadius: 16, borderWidth: 2 };
 
     const element = renderGradient({
       colors: ['#ff0000', '#0000ff'],
@@ -326,14 +362,30 @@ describe('LinearGradient', () => {
       children: child,
     });
 
-    expect(element.type).toBe(mockNativeComponent);
+    expect(element.type).toBe('MockView');
     expect(element.props.testID).toBe('ios-gradient');
     expect(element.props.style).toBe(style);
-    expect(element.props.children).toBe(child);
-    expect('borderRadii' in element.props).toBe(false);
+
+    const [iosNative, iosChild] = element.props.children as [
+      ReactElement<Record<string, unknown>>,
+      ReactElement,
+    ];
+    expect(iosNative.type).toBe(mockNativeComponent);
+    expect(iosNative.props.style).toEqual([
+      StyleSheet.absoluteFill,
+      {
+        borderTopLeftRadius: 14,
+        borderTopRightRadius: 14,
+        borderBottomRightRadius: 14,
+        borderBottomLeftRadius: 14,
+        overflow: 'hidden',
+      },
+    ]);
+    expect(iosChild).toBe(child);
+    expect('borderRadii' in iosNative.props).toBe(false);
   });
 
-  it('forwards refs to the host View on Android and NativeLinearGradient on iOS', () => {
+  it('forwards refs to the host View on Android and iOS', () => {
     const androidRef = createRef<unknown>();
     setPlatformOS('android');
     const androidElement = renderGradient(
@@ -354,7 +406,12 @@ describe('LinearGradient', () => {
       { colors: ['#ff0000', '#0000ff'] },
       iosRef,
     );
-    expect(iosElement.type).toBe(mockNativeComponent);
+    const [iosNative] = iosElement.props.children as [
+      ReactElement<Record<string, unknown>>,
+      unknown,
+    ];
+    expect(iosElement.type).toBe('MockView');
     expect(iosElement.props.ref).toBe(iosRef);
+    expect(iosNative.props.ref).toBeUndefined();
   });
 });

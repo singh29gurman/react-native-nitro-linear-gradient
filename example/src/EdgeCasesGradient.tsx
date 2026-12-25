@@ -49,8 +49,8 @@ const PLATFORM_COLORS: readonly ColorValue[] = Platform.select<
     PlatformColor('systemTealColor'),
   ],
   android: () => [
-    PlatformColor('?attr/colorPrimary'),
-    PlatformColor('?android:attr/colorBackground'),
+    PlatformColor('?attr/colorAccent'),
+    PlatformColor('@android:color/holo_blue_bright'),
   ],
   default: () => ['#1d4ed8', '#14b8a6'],
 })();
@@ -96,7 +96,7 @@ const EdgeCasesGradient = () => {
         <Text style={styles.overlayText}>
           {Platform.OS === 'ios'
             ? 'DynamicColorIOS → systemTealColor'
-            : 'colorPrimary → colorBackground'}
+            : 'colorAccent → holo_blue_bright'}
         </Text>
       </LinearGradient>
 
@@ -319,7 +319,11 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   boundaryFill: {
-    ...StyleSheet.absoluteFillObject,
+    bottom: 0,
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    top: 0,
   },
   zeroBounds: {
     height: 0,

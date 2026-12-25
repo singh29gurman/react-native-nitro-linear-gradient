@@ -55,7 +55,7 @@ class LinearGradientView(context: Context) : View(context) {
     }
 
     if (locationsChanged) {
-      if (locations == null) {
+      if (locations == null || locations.isEmpty()) {
         locationFloats = null
         hasInvalidLocations = false
       } else {

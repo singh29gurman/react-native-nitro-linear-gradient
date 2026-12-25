@@ -9,7 +9,9 @@ def reactNativeArchitectures() {
 }
 
 apply plugin: "com.android.library"
-apply plugin: "org.jetbrains.kotlin.android"
+if (extensions.findByName("kotlin") == null) {
+  apply plugin: "org.jetbrains.kotlin.android"
+}
 apply from: "../nitrogen/generated/android/NitroLinearGradient+autolinking.gradle"
 
 android {

@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
+  Pressable,
   SafeAreaView,
   ScrollView,
   StatusBar,
@@ -18,6 +19,7 @@ import GradientButtons from './GradientButtons';
 import GradientTimer from './GradientTimer';
 import RecyclingGradientList from './RecyclingGradientList';
 import SimpleGradient from './SimpleGradient';
+import StressTestScreen from './StressTestScreen';
 
 const pkg = require('../package.json');
 
@@ -35,6 +37,7 @@ function Section({ children, title }: SectionProps): React.JSX.Element {
 }
 
 const App = () => {
+  const [tab, setTab] = useState<'showcase' | 'stress'>('showcase');
   const rnVersion = pkg.dependencies['react-native'];
   // @ts-ignore
   const jsEngine = global?.HermesInternal ? 'Hermes' : 'JSC';
@@ -42,11 +45,7 @@ const App = () => {
   const uiManager = global?.nativeFabricUIManager ? 'Fabric' : 'Paper';
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar
-        backgroundColor="#ffffff00"
-        barStyle={'dark-content'}
-        translucent={true}
-      />
+      <StatusBar barStyle={'dark-content'} />
       <View style={styles.titleContainer}>
         <LinearGradient
           colors={['#dbeafe', '#ffffff']}
@@ -62,30 +61,65 @@ const App = () => {
             react-native-nitro-linear-gradient
           </Text>
         </LinearGradient>
+        <View style={styles.tabBar}>
+          <Pressable
+            onPress={() => setTab('showcase')}
+            style={[
+              styles.tabButton,
+              tab === 'showcase' && styles.tabButtonActive,
+            ]}
+          >
+            <Text
+              style={[
+                styles.tabText,
+                tab === 'showcase' && styles.tabTextActive,
+              ]}
+            >
+              Showcase
+            </Text>
+          </Pressable>
+          <Pressable
+            onPress={() => setTab('stress')}
+            style={[
+              styles.tabButton,
+              tab === 'stress' && styles.tabButtonActiveStress,
+            ]}
+          >
+            <Text
+              style={[styles.tabText, tab === 'stress' && styles.tabTextActive]}
+            >
+              Extreme Stress
+            </Text>
+          </Pressable>
+        </View>
       </View>
-      <ScrollView contentInsetAdjustmentBehavior="automatic">
-        <Section title="Simple Gradient">
-          <SimpleGradient />
-        </Section>
-        <Section title="Angle Gradient">
-          <AngleGradient />
-        </Section>
-        <Section title="Animated Gradient">
-          <AnimatedGradient />
-        </Section>
-        <Section title="Gradient Timer">
-          <GradientTimer />
-        </Section>
-        <Section title="Gradient Buttons">
-          <GradientButtons />
-        </Section>
-        <Section title="Edge Cases & Parity">
-          <EdgeCasesGradient />
-        </Section>
-        <Section title="Recycling Stress List (60 Items)">
-          <RecyclingGradientList />
-        </Section>
-      </ScrollView>
+      {tab === 'stress' ? (
+        <StressTestScreen />
+      ) : (
+        <ScrollView contentInsetAdjustmentBehavior="automatic">
+          <Section title="Simple Gradient">
+            <SimpleGradient />
+          </Section>
+          <Section title="Angle Gradient">
+            <AngleGradient />
+          </Section>
+          <Section title="Animated Gradient">
+            <AnimatedGradient />
+          </Section>
+          <Section title="Gradient Timer">
+            <GradientTimer />
+          </Section>
+          <Section title="Gradient Buttons">
+            <GradientButtons />
+          </Section>
+          <Section title="Edge Cases & Parity">
+            <EdgeCasesGradient />
+          </Section>
+          <Section title="Recycling Stress List (60 Items)">
+            <RecyclingGradientList />
+          </Section>
+        </ScrollView>
+      )}
     </SafeAreaView>
   );
 };
@@ -98,6 +132,33 @@ const styles = StyleSheet.create({
   },
   titleContainer: {
     marginBottom: 8,
+  },
+  tabBar: {
+    flexDirection: 'row',
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingBottom: 4,
+  },
+  tabButton: {
+    alignItems: 'center',
+    backgroundColor: '#f1f5f9',
+    borderRadius: 8,
+    flex: 1,
+    paddingVertical: 8,
+  },
+  tabButtonActive: {
+    backgroundColor: '#1d4ed8',
+  },
+  tabButtonActiveStress: {
+    backgroundColor: '#dc2626',
+  },
+  tabText: {
+    color: '#334155',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  tabTextActive: {
+    color: '#ffffff',
   },
   titleGradient: {
     height: 96,

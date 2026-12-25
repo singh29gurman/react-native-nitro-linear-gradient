@@ -1,10 +1,4 @@
-import React, {
-  forwardRef,
-  useMemo,
-  type ComponentRef,
-  type ReactNode,
-  type Ref,
-} from 'react';
+import React, { forwardRef, useMemo, type ReactNode } from 'react';
 import {
   Platform,
   StyleSheet,
@@ -75,6 +69,10 @@ const NativeLinearGradient = getHostComponent<
 const DEFAULT_START: Point = { x: 0.5, y: 0.0 };
 const DEFAULT_END: Point = { x: 0.5, y: 1.0 };
 const DEFAULT_ANGLE_CENTER: Point = { x: 0.5, y: 0.5 };
+// Fabric serializes explicit `undefined` optional props as `null`, which Nitro's
+// JSIConverter<std::optional<std::vector<double>>> rejects on Android/iOS.
+// Passing a stable empty array avoids `null` and keeps ReactProp caching intact.
+const EMPTY_NUMBERS: number[] = [];
 
 const warnedTupleProps = new Set<string>();
 
@@ -171,6 +169,21 @@ const getAndroidBorderRadii = (
   return radii.some(r => r > 0) ? radii : undefined;
 };
 
+const getIosInnerBorderStyle = (
+  radii: number[] | undefined,
+): ViewStyle | undefined => {
+  if (!radii) {
+    return undefined;
+  }
+  return {
+    borderTopLeftRadius: Math.min(radii[0], radii[1]),
+    borderTopRightRadius: Math.min(radii[2], radii[3]),
+    borderBottomRightRadius: Math.min(radii[4], radii[5]),
+    borderBottomLeftRadius: Math.min(radii[6], radii[7]),
+    overflow: 'hidden',
+  };
+};
+
 export const LinearGradient = forwardRef<View, LinearGradientProps>(
   function LinearGradientImpl(
     {
@@ -201,10 +214,11 @@ export const LinearGradient = forwardRef<View, LinearGradientProps>(
       return locations.slice(0, colors.length);
     }, [colors, locations]);
 
-    const borderRadii = useMemo(
+    const borderRadii = useMemo(() => getAndroidBorderRadii(style), [style]);
+    const iosInnerBorderStyle = useMemo(
       () =>
-        Platform.OS === 'android' ? getAndroidBorderRadii(style) : undefined,
-      [style],
+        Platform.OS === 'ios' ? getIosInnerBorderStyle(borderRadii) : undefined,
+      [borderRadii],
     );
 
     const startPoint = convertPoint('start', start, DEFAULT_START);
@@ -215,44 +229,49 @@ export const LinearGradient = forwardRef<View, LinearGradientProps>(
       DEFAULT_ANGLE_CENTER,
     );
 
-    // Android requires a View wrapper to support borderRadius and clipping
-    // https://github.com/facebook/react-native/issues/3198
+    // Wrap the Nitro host view in a standard View on both platforms:
+    // - Android: supports asymmetric borderRadius clipping (facebook/react-native#3198).
+    // - iOS: Nitro's RCTViewComponentView calls `[self setContentView:view]` after mounting
+    //   children via `insertSubview:atIndex:`, which places children behind the opaque
+    //   CAGradientLayer. Rendering children as siblings above the gradient guarantees
+    //   proper z-ordering while preserving outer drop shadows unclipped.
     if (Platform.OS === 'android') {
       return (
         <View ref={ref} {...otherProps} style={style}>
           <NativeLinearGradient
             style={StyleSheet.absoluteFill}
             colors={normalizedColors}
-            locations={normalizedLocations}
+            locations={normalizedLocations ?? EMPTY_NUMBERS}
             startPoint={startPoint}
             endPoint={endPoint}
             useAngle={useAngle}
             angleCenter={resolvedAngleCenter}
             angle={angle}
-            borderRadii={borderRadii}
+            borderRadii={borderRadii ?? EMPTY_NUMBERS}
           />
           {children}
         </View>
       );
     }
 
-    // iOS renders the native gradient directly.
-    // Both View and NativeLinearGradient expose ReactNativeElement host refs.
+    const iosGradientStyle = iosInnerBorderStyle
+      ? [StyleSheet.absoluteFill, iosInnerBorderStyle]
+      : StyleSheet.absoluteFill;
+
     return (
-      <NativeLinearGradient
-        ref={ref as unknown as Ref<ComponentRef<typeof NativeLinearGradient>>}
-        {...otherProps}
-        style={style}
-        colors={normalizedColors}
-        locations={normalizedLocations}
-        startPoint={startPoint}
-        endPoint={endPoint}
-        useAngle={useAngle}
-        angleCenter={resolvedAngleCenter}
-        angle={angle}
-      >
+      <View ref={ref} {...otherProps} style={style}>
+        <NativeLinearGradient
+          style={iosGradientStyle}
+          colors={normalizedColors}
+          locations={normalizedLocations ?? EMPTY_NUMBERS}
+          startPoint={startPoint}
+          endPoint={endPoint}
+          useAngle={useAngle}
+          angleCenter={resolvedAngleCenter}
+          angle={angle}
+        />
         {children}
-      </NativeLinearGradient>
+      </View>
     );
   },
 );

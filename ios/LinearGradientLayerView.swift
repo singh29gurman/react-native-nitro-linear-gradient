@@ -122,7 +122,7 @@ final class LinearGradientLayerView: UIView {
   }
 
   private func refreshColorsForCurrentTraits() {
-    guard resolvedColors.count >= 2 else { return }
+    guard resolvedColors.count >= 2, gradientLayer.colors != nil else { return }
     performWithoutActions {
       gradientLayer.colors = resolveCGColors()
     }
@@ -135,7 +135,6 @@ final class LinearGradientLayerView: UIView {
       return
     }
 
-    gradientLayer.colors = resolveCGColors()
     if
       let locations = rawLocations,
       locations.count == resolvedColors.count,
@@ -145,20 +144,35 @@ final class LinearGradientLayerView: UIView {
     } else {
       gradientLayer.locations = nil
     }
+    gradientLayer.colors = resolveCGColors()
   }
 
   private func applyPoints() {
     if useAngle {
       let size = bounds.size
       guard size.width > 0, size.height > 0 else { return }
-      let points = LinearGradientMath.gradientPoints(
+      guard let points = LinearGradientMath.gradientPoints(
         forAngle: angle,
         center: angleCenter,
         size: size
-      )
+      ) else {
+        gradientLayer.colors = nil
+        gradientLayer.locations = nil
+        return
+      }
       gradientLayer.startPoint = points.start
       gradientLayer.endPoint = points.end
     } else {
+      guard
+        rawStartPoint.x.isFinite,
+        rawStartPoint.y.isFinite,
+        rawEndPoint.x.isFinite,
+        rawEndPoint.y.isFinite
+      else {
+        gradientLayer.colors = nil
+        gradientLayer.locations = nil
+        return
+      }
       gradientLayer.startPoint = rawStartPoint
       gradientLayer.endPoint = rawEndPoint
     }
