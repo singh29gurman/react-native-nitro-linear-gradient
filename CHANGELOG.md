@@ -1,6 +1,6 @@
 # ChangeLog
 
-## Unreleased (1.0.0)
+## 1.0.0-beta.1 - 2026-12-26
 
 Community-maintained rewrite of `react-native-linear-gradient` powered by **Nitro Modules (`HybridView`)** under the existing MIT License (`Copyright (c) 2016 React Native Community`). Credits to Brent Vatne, React Native Community, and original `react-native-linear-gradient` contributors.
 
