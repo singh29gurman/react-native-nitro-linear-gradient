@@ -1,5 +1,13 @@
 # ChangeLog
 
+## 1.0.0-beta.2 - 2026-12-27
+
+### Fixed
+
+- Qualified `abs()` as `Swift.abs()` in `ios/LinearGradientMath.swift` to fix compilation ambiguity with C++ `std_math_h` on Xcode 16.4 / iOS 18.5 SDK.
+- Moved the 172-row upstream open issues table from `README.md` to `UPSTREAM_ISSUES.md` (linked from `README.md` with the summary table retained) so `README.md` stays well under npm's 64 KB truncation limit.
+- Removed `fbactions/git-diff-check@v1` from `.github/workflows/ci.yml` because generated files under `nitrogen/generated/` contain trailing whitespace.
+
 ## 1.0.0-beta.1 - 2026-12-26
 
 Community-maintained rewrite of `react-native-linear-gradient` powered by **Nitro Modules (`HybridView`)** under the existing MIT License (`Copyright (c) 2016 React Native Community`). Credits to Brent Vatne, React Native Community, and original `react-native-linear-gradient` contributors.

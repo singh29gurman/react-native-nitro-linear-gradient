@@ -35,7 +35,7 @@ enum LinearGradientMath {
     if cartesianAngle < 0.0 {
       cartesianAngle += 360.0
     }
-    if cartesianAngle == 0.0 || abs(cartesianAngle - 360.0) < cardinalEpsilon {
+    if cartesianAngle == 0.0 || Swift.abs(cartesianAngle - 360.0) < cardinalEpsilon {
       cartesianAngle = 0.0
     }
 
@@ -67,7 +67,7 @@ enum LinearGradientMath {
 
     // Snap exact (within epsilon) multiples of 90° to avoid tan() asymptotes.
     let remainder = angle.truncatingRemainder(dividingBy: 90.0)
-    if abs(remainder) < cardinalEpsilon || abs(remainder - 90.0) < cardinalEpsilon {
+    if Swift.abs(remainder) < cardinalEpsilon || Swift.abs(remainder - 90.0) < cardinalEpsilon {
       let quadrant = Int((angle / 90.0).rounded()) % 4
       switch quadrant {
       case 0:
