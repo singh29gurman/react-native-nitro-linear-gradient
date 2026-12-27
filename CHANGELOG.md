@@ -1,5 +1,12 @@
 # ChangeLog
 
+## [1.0.0](https://github.com/singh29gurman/react-native-nitro-linear-gradient/compare/v1.0.0-beta.2...v1.0.0) (2026-12-27)
+
+
+### Miscellaneous Chores
+
+* graduate to stable 1.0.0 release config ([8e6c4fd](https://github.com/singh29gurman/react-native-nitro-linear-gradient/commit/8e6c4fd94cf8cf4d534dcfe20c254788e5c254b8))
+
 ## 1.0.0-beta.2 - 2026-12-27
 
 ### Fixed
