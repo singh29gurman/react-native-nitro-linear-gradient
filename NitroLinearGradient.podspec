@@ -10,7 +10,7 @@ Pod::Spec.new do |s|
   s.homepage     = package["homepage"]
   s.license      = package["license"]
   s.authors      = package["author"]
-  s.source       = { :git => package["repository"]["url"], :tag => "v#{s.version}" }
+  s.source       = { :git => package["repository"]["url"].sub(/\Agit\+/, ""), :tag => "v#{s.version}" }
   s.platforms    = { :ios => ios_version }
 
   s.source_files = ["ios/**/*.{swift,h,m,mm}"]
