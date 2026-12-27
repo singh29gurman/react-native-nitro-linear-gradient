@@ -51,8 +51,6 @@ This fork keeps the **exact `<LinearGradient>` API** teams already use, while re
 
 Install both `react-native-nitro-linear-gradient` and its peer dependency `react-native-nitro-modules`:
 
-> **Note:** During the `1.0.0-beta.x` prerelease, append `@next` to `react-native-nitro-linear-gradient` (for example, `react-native-nitro-linear-gradient@next`).
-
 **npm**
 
 ```sh
