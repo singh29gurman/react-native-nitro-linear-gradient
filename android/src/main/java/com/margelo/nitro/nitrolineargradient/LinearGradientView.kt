@@ -21,6 +21,7 @@ class LinearGradientView(context: Context) : View(context) {
   private var resolvedColors: IntArray? = null
   private var hasResourceColors = false
 
+  private var locationDoubles: DoubleArray? = null
   private var locationFloats: FloatArray? = null
   private var hasInvalidLocations = false
 
@@ -56,10 +57,12 @@ class LinearGradientView(context: Context) : View(context) {
 
     if (locationsChanged) {
       if (locations == null || locations.isEmpty()) {
+        locationDoubles = null
         locationFloats = null
         hasInvalidLocations = false
       } else {
         val converted = convertLocations(locations)
+        locationDoubles = if (converted != null) locations else null
         locationFloats = converted
         hasInvalidLocations = converted == null
       }
@@ -86,6 +89,7 @@ class LinearGradientView(context: Context) : View(context) {
     rawColors = emptyArray()
     resolvedColors = null
     hasResourceColors = false
+    locationDoubles = null
     locationFloats = null
     hasInvalidLocations = false
     startPointX = DEFAULT_START_X
@@ -174,10 +178,13 @@ class LinearGradientView(context: Context) : View(context) {
       return
     }
 
-    val startX = endpoints.startX.toFloat()
-    val startY = endpoints.startY.toFloat()
-    val endX = endpoints.endX.toFloat()
-    val endY = endpoints.endY.toFloat()
+    val remapped =
+      locationDoubles?.let { LinearGradientMath.remapOutOfRangeLocations(endpoints, it) }
+    val startX = (remapped?.startX ?: endpoints.startX).toFloat()
+    val startY = (remapped?.startY ?: endpoints.startY).toFloat()
+    val endX = (remapped?.endX ?: endpoints.endX).toFloat()
+    val endY = (remapped?.endY ?: endpoints.endY).toFloat()
+    val shaderLocations = remapped?.locations ?: locations
     if (!startX.isFinite() || !startY.isFinite() || !endX.isFinite() || !endY.isFinite()) {
       clearShader()
       return
@@ -190,7 +197,7 @@ class LinearGradientView(context: Context) : View(context) {
         endX,
         endY,
         colors,
-        locations,
+        shaderLocations,
         Shader.TileMode.CLAMP,
       )
     invalidate()

@@ -12,6 +12,14 @@ internal data class GradientEndpoints(
   val endY: Double,
 )
 
+internal data class RemappedGradient(
+  val startX: Double,
+  val startY: Double,
+  val endX: Double,
+  val endY: Double,
+  val locations: FloatArray,
+)
+
 internal object LinearGradientMath {
   private const val ANGLE_EPSILON = 1e-6
 
@@ -143,6 +151,67 @@ internal object LinearGradientMath {
       startY = startPointY * height,
       endX = endPointX * width,
       endY = endPointY * height,
+    )
+  }
+
+  /**
+   * Android's `LinearGradient` shader clamps `positions` into `[0, 1]`. When non-decreasing stop
+   * locations extend below `0` or above `1`, linearly reparameterizes `(endpoints, locations)`
+   * in `Double` precision so the shader evaluates the exact same color field as CSS and iOS
+   * `CAGradientLayer`. Returns `null` when no remapping is needed (or input is degenerate/unsorted).
+   */
+  fun remapOutOfRangeLocations(
+    endpoints: GradientEndpoints,
+    locations: DoubleArray,
+  ): RemappedGradient? {
+    if (locations.size < 2) {
+      return null
+    }
+    val first = locations[0]
+    val last = locations[locations.size - 1]
+    if (!first.isFinite() || !last.isFinite()) {
+      return null
+    }
+    var prev = first
+    for (i in 1 until locations.size) {
+      val current = locations[i]
+      if (!current.isFinite() || current < prev) {
+        return null
+      }
+      prev = current
+    }
+    if (first >= 0.0 && last <= 1.0) {
+      return null
+    }
+    val span = last - first
+    if (!span.isFinite() || span <= 0.0) {
+      return null
+    }
+
+    val dx = endpoints.endX - endpoints.startX
+    val dy = endpoints.endY - endpoints.startY
+    val startX = endpoints.startX + first * dx
+    val startY = endpoints.startY + first * dy
+    val endX = endpoints.startX + last * dx
+    val endY = endpoints.startY + last * dy
+    if (!startX.isFinite() || !startY.isFinite() || !endX.isFinite() || !endY.isFinite()) {
+      return null
+    }
+
+    val normalized =
+      FloatArray(locations.size) { index ->
+        when (index) {
+          0 -> 0f
+          locations.size - 1 -> 1f
+          else -> ((locations[index] - first) / span).coerceIn(0.0, 1.0).toFloat()
+        }
+      }
+    return RemappedGradient(
+      startX = startX,
+      startY = startY,
+      endX = endX,
+      endY = endY,
+      locations = normalized,
     )
   }
 }
