@@ -334,6 +334,8 @@ Requires Node `>= 22.22.2` and Yarn. Available scripts:
 
 Issues and pull requests are welcome at [github.com/singh29gurman/react-native-nitro-linear-gradient](https://github.com/singh29gurman/react-native-nitro-linear-gradient/issues).
 
+**Branch & PR workflow:** Do not push directly to `main`. Use the 2-PR `release-please` flow: create a branch, make your fix/feature commits, verify tests/builds, and open a PR for maintainer review and merge (then `release-please` opens the release PR for the maintainer to merge). When referencing an upstream issue from [`react-native-linear-gradient`](https://github.com/react-native-linear-gradient/react-native-linear-gradient/issues) in commit messages, avoid bare `(#NNN)` (which `release-please` links to this fork's issues). Use `react-native-linear-gradient/react-native-linear-gradient#NNN` instead, and verify the generated links in release PRs and `CHANGELOG.md`.
+
 ## License and Attribution
 
 This project is completely free and open source under the **MIT License** — see [LICENSE](./LICENSE). No additional copyright is claimed.
