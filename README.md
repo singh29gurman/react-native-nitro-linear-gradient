@@ -282,9 +282,9 @@ Total open issues audited: **172** (PRs excluded; fetched from the upstream GitH
 
 | Status                  | Count | Meaning                                                                                        |
 | ----------------------- | ----: | ---------------------------------------------------------------------------------------------- |
-| ✅ Solved               |    64 | Addressed directly by this rewrite and verified in code/tests                                  |
+| ✅ Solved               |    66 | Addressed directly by this rewrite and verified in code/tests                                  |
 | ⚠️ Partial / Unverified |    23 | Likely fixed or changed, but original repro/feature was not separately verified                |
-| ❌ Not Solved           |    22 | Feature request, platform removal, or enhancement not implemented in v1.0                      |
+| ❌ Not Solved           |    20 | Feature request, platform removal, or enhancement not implemented in v1.0                      |
 | ➖ N/A / Out of Scope   |    63 | Usage question, unrelated library, duplicate/empty report, or legacy pre-RN-0.70 / Paper issue |
 
 See the full table of all 172 issues in [`UPSTREAM_ISSUES.md`](https://github.com/singh29gurman/react-native-nitro-linear-gradient/blob/main/UPSTREAM_ISSUES.md).
