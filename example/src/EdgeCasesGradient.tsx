@@ -245,6 +245,28 @@ const EdgeCasesGradient = () => {
       </View>
 
       <Text style={styles.label}>
+        Explicit start/end Y parity (#345): diagonal vs horizontal
+      </Text>
+      <View style={styles.row}>
+        <LinearGradient
+          colors={['#4c669f', '#3b5998', '#192f6a']}
+          end={{ x: 1, y: 1 }}
+          start={{ x: 0, y: 0 }}
+          style={styles.yParityCard}
+        >
+          <Text style={styles.overlayText}>(0,0) → (1,1)</Text>
+        </LinearGradient>
+        <LinearGradient
+          colors={['#4c669f', '#3b5998', '#192f6a']}
+          end={{ x: 1, y: 0 }}
+          start={{ x: 0, y: 0 }}
+          style={styles.yParityCard}
+        >
+          <Text style={styles.overlayText}>(0,0) → (1,0)</Text>
+        </LinearGradient>
+      </View>
+
+      <Text style={styles.label}>
         Boundary safety: {activeBoundary.label} (tap to cycle)
       </Text>
       <Pressable
@@ -392,6 +414,13 @@ const styles = StyleSheet.create({
     color: '#f9fafb',
     fontSize: 11,
     fontWeight: '600',
+  },
+  yParityCard: {
+    alignItems: 'center',
+    borderRadius: 6,
+    flex: 1,
+    height: 90,
+    justifyContent: 'center',
   },
   boundaryFrame: {
     alignItems: 'center',

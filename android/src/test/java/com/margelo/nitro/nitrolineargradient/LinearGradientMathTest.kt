@@ -116,6 +116,44 @@ class LinearGradientMathTest {
         endPointY = 0.8,
       )
     assertEndpoints(result, 20.0, 20.0, 180.0, 80.0)
+
+    // Matches upstream #345 diagonal (0,0) -> (1,1) vs vertical (0.5,0) -> (0.5,1)
+    assertEndpoints(
+      LinearGradientMath.calculateEndpoints(
+        width = 200.0,
+        height = 100.0,
+        useAngle = false,
+        angleDegrees = 45.0,
+        angleCenterX = 0.5,
+        angleCenterY = 0.5,
+        startPointX = 0.0,
+        startPointY = 0.0,
+        endPointX = 1.0,
+        endPointY = 1.0,
+      ),
+      0.0,
+      0.0,
+      200.0,
+      100.0,
+    )
+    assertEndpoints(
+      LinearGradientMath.calculateEndpoints(
+        width = 200.0,
+        height = 100.0,
+        useAngle = false,
+        angleDegrees = 45.0,
+        angleCenterX = 0.5,
+        angleCenterY = 0.5,
+        startPointX = 0.5,
+        startPointY = 0.0,
+        endPointX = 0.5,
+        endPointY = 1.0,
+      ),
+      100.0,
+      0.0,
+      100.0,
+      100.0,
+    )
   }
 
   @Test
