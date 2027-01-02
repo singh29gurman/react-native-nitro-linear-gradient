@@ -6,6 +6,8 @@ Every open issue from [`react-native-linear-gradient/react-native-linear-gradien
 
 Total open issues audited: **172** (PRs excluded; fetched from the upstream GitHub API on `2026-12-26`).
 
+> **Workflow for fixing/verifying issues:** Never push directly to `main`. Only one PR is needed for a fix — create a branch, reproduce first, apply the fix, verify with runtime evidence and tests, and open a PR for review. In commit messages, reference upstream issues as `react-native-linear-gradient/react-native-linear-gradient#NNN` rather than bare `(#NNN)` so `release-please` does not link them to this fork's issue tracker.
+
 | Status                  | Count | Meaning                                                                                        |
 | ----------------------- | ----: | ---------------------------------------------------------------------------------------------- |
 | ✅ Solved               |    66 | Addressed directly by this rewrite and verified in code/tests                                  |
