@@ -12,7 +12,7 @@ import android.view.View
 import com.facebook.react.uimanager.PixelUtil
 
 class LinearGradientView(context: Context) : View(context) {
-  private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+  private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG)
   private var borderPath: Path? = null
   private var borderRect: RectF? = null
   private var hasBorderRadius = false
