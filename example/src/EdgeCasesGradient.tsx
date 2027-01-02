@@ -267,6 +267,46 @@ const EdgeCasesGradient = () => {
       </View>
 
       <Text style={styles.label}>
+        Nested gradients (#682 — 3 levels with padding & border)
+      </Text>
+      <LinearGradient
+        colors={['#1d4ed8', '#1e3a8a']}
+        style={styles.nestedLevel1}
+      >
+        <Text style={styles.overlayText}>Level 1 route wrapper</Text>
+        <LinearGradient
+          colors={['#ef4444', '#facc15']}
+          end={{ x: 1, y: 0.5 }}
+          start={{ x: 0, y: 0.5 }}
+          style={styles.nestedLevel2}
+        >
+          <Text style={styles.boundaryText}>Level 2 card (bordered)</Text>
+          <LinearGradient
+            colors={['#10b981', '#047857']}
+            end={{ x: 1, y: 0 }}
+            start={{ x: 0, y: 0 }}
+            style={styles.nestedLevel3}
+          >
+            <Text style={styles.overlayText}>Level 3 inside Level 2</Text>
+          </LinearGradient>
+        </LinearGradient>
+        <View style={styles.row}>
+          <LinearGradient
+            colors={['#7c3aed', '#ec4899']}
+            style={styles.nestedSibling}
+          >
+            <Text style={styles.overlayText}>Sibling 2B</Text>
+          </LinearGradient>
+          <LinearGradient
+            colors={['#06b6d4', '#0284c7']}
+            style={styles.nestedSibling}
+          >
+            <Text style={styles.overlayText}>Sibling 2C</Text>
+          </LinearGradient>
+        </View>
+      </LinearGradient>
+
+      <Text style={styles.label}>
         Boundary safety: {activeBoundary.label} (tap to cycle)
       </Text>
       <Pressable
@@ -420,6 +460,31 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     flex: 1,
     height: 90,
+    justifyContent: 'center',
+  },
+  nestedLevel1: {
+    borderRadius: 12,
+    gap: 10,
+    padding: 14,
+  },
+  nestedLevel2: {
+    borderColor: '#ffffff',
+    borderRadius: 10,
+    borderWidth: 2,
+    gap: 8,
+    padding: 10,
+  },
+  nestedLevel3: {
+    alignItems: 'center',
+    borderRadius: 8,
+    height: 40,
+    justifyContent: 'center',
+  },
+  nestedSibling: {
+    alignItems: 'center',
+    borderRadius: 10,
+    flex: 1,
+    height: 46,
     justifyContent: 'center',
   },
   boundaryFrame: {
