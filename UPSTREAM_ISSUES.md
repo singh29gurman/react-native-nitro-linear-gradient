@@ -6,7 +6,7 @@ Every open issue from [`react-native-linear-gradient/react-native-linear-gradien
 
 Total open issues audited: **172** (PRs excluded; fetched from the upstream GitHub API on `2026-12-26`).
 
-> **Workflow for fixing/verifying issues:** Never push directly to `main`. Use the 2-PR `release-please` flow: create a branch, reproduce first, apply the fix, verify with runtime evidence and tests, and open a PR for maintainer review and merge. After `release-please` opens the release PR, verify all upstream links in the PR body and `CHANGELOG.md` before the maintainer merges it to publish. In commit messages, reference upstream issues as `react-native-linear-gradient/react-native-linear-gradient#NNN` rather than bare `(#NNN)` so `release-please` does not link them to this fork's issue tracker.
+> **Workflow for fixing/verifying issues:** Never push directly to `main`. Only one PR is needed for a fix — create a branch, reproduce first, apply the fix, verify with runtime evidence and tests, and open a PR for review. In commit messages, reference upstream issues as `react-native-linear-gradient/react-native-linear-gradient#NNN` rather than bare `(#NNN)` so `release-please` does not link them to this fork's issue tracker.
 
 | Status                  | Count | Meaning                                                                                        |
 | ----------------------- | ----: | ---------------------------------------------------------------------------------------------- |
