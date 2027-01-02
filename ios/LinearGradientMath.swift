@@ -58,6 +58,53 @@ enum LinearGradientMath {
     )
   }
 
+  /// Maps normalized pixel-space gradient endpoints `(start, end)` into `CAGradientLayer`'s
+  /// unit `[0, 1] x [0, 1]` space so non-square views match Android `LinearGradient` and legacy
+  /// iOS `CGContextDrawLinearGradient` interpolation geometry.
+  static func unitSpacePoints(
+    fromNormalizedStart start: CGPoint,
+    end: CGPoint,
+    size: CGSize
+  ) -> (start: CGPoint, end: CGPoint) {
+    let width = Double(size.width)
+    let height = Double(size.height)
+    let deltaX = Double(end.x) - Double(start.x)
+    let deltaY = Double(end.y) - Double(start.y)
+    guard
+      width.isFinite,
+      height.isFinite,
+      width > 0.0,
+      height > 0.0,
+      deltaX != 0.0,
+      deltaY != 0.0,
+      width != height
+    else {
+      return (start, end)
+    }
+
+    let scale = Swift.max(width, height)
+    let nw = width / scale
+    let nh = height / scale
+    let pw = deltaX * nw
+    let ph = deltaY * nh
+    let distSq = pw * pw + ph * ph
+    let gx = deltaX * nw * nw
+    let gy = deltaY * nh * nh
+    let denom = gx * gx + gy * gy
+    guard denom > 0.0, distSq.isFinite, denom.isFinite else {
+      return (start, end)
+    }
+
+    let mappedEnd = CGPoint(
+      x: Double(start.x) + gx * distSq / denom,
+      y: Double(start.y) + gy * distSq / denom
+    )
+    guard mappedEnd.x.isFinite, mappedEnd.y.isFinite else {
+      return (start, end)
+    }
+    return (start, mappedEnd)
+  }
+
   private static func gradientStartPoint(
     forCartesianAngle angle: Double,
     size: CGSize

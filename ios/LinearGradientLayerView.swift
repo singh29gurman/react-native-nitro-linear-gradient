@@ -43,7 +43,7 @@ final class LinearGradientLayerView: UIView {
     let size = bounds.size
     guard size != lastLayoutSize else { return }
     lastLayoutSize = size
-    guard useAngle, size.width > 0, size.height > 0 else { return }
+    guard size.width > 0, size.height > 0 else { return }
     performWithoutActions {
       applyPoints()
     }
@@ -160,8 +160,13 @@ final class LinearGradientLayerView: UIView {
         gradientLayer.locations = nil
         return
       }
-      gradientLayer.startPoint = points.start
-      gradientLayer.endPoint = points.end
+      let mapped = LinearGradientMath.unitSpacePoints(
+        fromNormalizedStart: points.start,
+        end: points.end,
+        size: size
+      )
+      gradientLayer.startPoint = mapped.start
+      gradientLayer.endPoint = mapped.end
     } else {
       guard
         rawStartPoint.x.isFinite,
@@ -173,8 +178,13 @@ final class LinearGradientLayerView: UIView {
         gradientLayer.locations = nil
         return
       }
-      gradientLayer.startPoint = rawStartPoint
-      gradientLayer.endPoint = rawEndPoint
+      let mapped = LinearGradientMath.unitSpacePoints(
+        fromNormalizedStart: rawStartPoint,
+        end: rawEndPoint,
+        size: bounds.size
+      )
+      gradientLayer.startPoint = mapped.start
+      gradientLayer.endPoint = mapped.end
     }
   }
 
