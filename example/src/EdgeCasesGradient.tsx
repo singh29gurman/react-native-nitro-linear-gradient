@@ -112,6 +112,56 @@ const EdgeCasesGradient = () => {
         <Text style={styles.overlayText}>Asymmetric rounded card</Text>
       </LinearGradient>
 
+      <Text style={styles.label}>
+        Logical corner radii (#579 — no overflow: hidden)
+      </Text>
+      <View style={styles.row}>
+        <LinearGradient
+          colors={['#7c3aed', '#06b6d4']}
+          end={{ x: 1, y: 1 }}
+          start={{ x: 0, y: 0 }}
+          style={styles.logicalCardLtr}
+        >
+          <Text style={styles.overlayText}>LTR topStart 32</Text>
+        </LinearGradient>
+        <LinearGradient
+          colors={['#ec4899', '#f59e0b']}
+          end={{ x: 1, y: 1 }}
+          start={{ x: 0, y: 0 }}
+          style={styles.logicalCardRtl}
+        >
+          <Text style={styles.overlayText}>RTL topStart 32</Text>
+        </LinearGradient>
+      </View>
+
+      <Text style={styles.label}>
+        Subtle gradients (#433 banding check: #0066ff→#00aaff, #aaa→#bbb)
+      </Text>
+      <LinearGradient
+        colors={['#0066ff', '#00aaff']}
+        end={{ x: 0.5, y: 1 }}
+        start={{ x: 0.5, y: 0 }}
+        style={styles.bandingSwatch}
+      >
+        <Text style={styles.overlayText}>#0066ff → #00aaff</Text>
+      </LinearGradient>
+      <LinearGradient
+        colors={['#aaaaaa', '#bbbbbb']}
+        end={{ x: 1, y: 0.5 }}
+        start={{ x: 0, y: 0.5 }}
+        style={styles.bandingSwatch}
+      >
+        <Text style={styles.boundaryText}>#aaaaaa → #bbbbbb</Text>
+      </LinearGradient>
+      <LinearGradient
+        colors={['#0F2027', '#203A43', '#2C5364']}
+        end={{ x: 1, y: 1 }}
+        start={{ x: 0, y: 0 }}
+        style={styles.bandingSwatch}
+      >
+        <Text style={styles.overlayText}>#0F2027 → #203A43 → #2C5364</Text>
+      </LinearGradient>
+
       <Text style={styles.label}>Angles & non-square aspect ratio</Text>
       <View style={styles.row}>
         <View style={styles.swatchItem}>
@@ -251,6 +301,41 @@ const styles = StyleSheet.create({
     height: 68,
     justifyContent: 'center',
     overflow: 'hidden',
+  },
+  logicalCardLtr: {
+    alignItems: 'center',
+    borderBottomEndRadius: 28,
+    borderBottomStartRadius: 6,
+    borderColor: '#111827',
+    borderEndWidth: 2,
+    borderStartWidth: 6,
+    borderTopEndRadius: 4,
+    borderTopStartRadius: 32,
+    borderWidth: 2,
+    direction: 'ltr',
+    flex: 1,
+    height: 76,
+    justifyContent: 'center',
+  },
+  logicalCardRtl: {
+    alignItems: 'center',
+    borderBottomEndRadius: 28,
+    borderBottomStartRadius: 6,
+    borderColor: '#111827',
+    borderEndWidth: 2,
+    borderStartWidth: 6,
+    borderTopEndRadius: 4,
+    borderTopStartRadius: 32,
+    borderWidth: 2,
+    direction: 'rtl',
+    flex: 1,
+    height: 76,
+    justifyContent: 'center',
+  },
+  bandingSwatch: {
+    alignItems: 'center',
+    height: 180,
+    justifyContent: 'center',
   },
   row: {
     flexDirection: 'row',
