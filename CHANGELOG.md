@@ -5,8 +5,8 @@
 
 ### Bug Fixes
 
-* **android:** enable Paint.DITHER_FLAG to reduce gradient banding ([#433](https://github.com/singh29gurman/react-native-nitro-linear-gradient/issues/433)) ([c9ae604](https://github.com/singh29gurman/react-native-nitro-linear-gradient/commit/c9ae604d57418b9b5178eb545123f99921a38a43))
-* resolve logical border radii and border widths ([#579](https://github.com/singh29gurman/react-native-nitro-linear-gradient/issues/579)) ([e4d8f10](https://github.com/singh29gurman/react-native-nitro-linear-gradient/commit/e4d8f100e86ee56192d2b73826f7a16a42861e63))
+* **android:** enable Paint.DITHER_FLAG to reduce gradient banding ([react-native-linear-gradient#433](https://github.com/react-native-linear-gradient/react-native-linear-gradient/issues/433)) ([c9ae604](https://github.com/singh29gurman/react-native-nitro-linear-gradient/commit/c9ae604d57418b9b5178eb545123f99921a38a43))
+* resolve logical border radii and border widths ([react-native-linear-gradient#579](https://github.com/react-native-linear-gradient/react-native-linear-gradient/issues/579)) ([e4d8f10](https://github.com/singh29gurman/react-native-nitro-linear-gradient/commit/e4d8f100e86ee56192d2b73826f7a16a42861e63))
 
 ## [1.0.1](https://github.com/singh29gurman/react-native-nitro-linear-gradient/compare/v1.0.0...v1.0.1) (2027-01-02)
 
