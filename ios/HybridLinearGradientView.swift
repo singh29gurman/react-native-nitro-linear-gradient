@@ -1,10 +1,12 @@
 import NitroModules
 import UIKit
 
-public final class HybridLinearGradientView: HybridNitroLinearGradientSpec, RecyclableView {
+// Keep internal: exposing a UIView-backed HybridView as public emits UIView/__bridge_transfer
+// into the C++ section of NitroLinearGradient-Swift.h on Xcode 16.4 (margelo/nitro#773).
+final class HybridLinearGradientView: HybridNitroLinearGradientSpec, RecyclableView {
   private let gradientView = LinearGradientLayerView()
 
-  public var view: UIView {
+  var view: UIView {
     return gradientView
   }
 
@@ -19,11 +21,11 @@ public final class HybridLinearGradientView: HybridNitroLinearGradientSpec, Recy
   private var isBatchUpdating: Bool = false
   private var isDirty: Bool = false
 
-  public override init() {
+  override init() {
     super.init()
   }
 
-  public var colors: [GradientColor] {
+  var colors: [GradientColor] {
     get { _colors }
     set {
       guard !ColorResolver.areEqual(_colors, newValue) else { return }
@@ -32,7 +34,7 @@ public final class HybridLinearGradientView: HybridNitroLinearGradientSpec, Recy
     }
   }
 
-  public var locations: [Double]? {
+  var locations: [Double]? {
     get { _locations }
     set {
       guard _locations != newValue else { return }
@@ -41,7 +43,7 @@ public final class HybridLinearGradientView: HybridNitroLinearGradientSpec, Recy
     }
   }
 
-  public var startPoint: Point {
+  var startPoint: Point {
     get { _startPoint }
     set {
       guard _startPoint.x != newValue.x || _startPoint.y != newValue.y else { return }
@@ -50,7 +52,7 @@ public final class HybridLinearGradientView: HybridNitroLinearGradientSpec, Recy
     }
   }
 
-  public var endPoint: Point {
+  var endPoint: Point {
     get { _endPoint }
     set {
       guard _endPoint.x != newValue.x || _endPoint.y != newValue.y else { return }
@@ -59,7 +61,7 @@ public final class HybridLinearGradientView: HybridNitroLinearGradientSpec, Recy
     }
   }
 
-  public var useAngle: Bool {
+  var useAngle: Bool {
     get { _useAngle }
     set {
       guard _useAngle != newValue else { return }
@@ -68,7 +70,7 @@ public final class HybridLinearGradientView: HybridNitroLinearGradientSpec, Recy
     }
   }
 
-  public var angleCenter: Point {
+  var angleCenter: Point {
     get { _angleCenter }
     set {
       guard _angleCenter.x != newValue.x || _angleCenter.y != newValue.y else { return }
@@ -77,7 +79,7 @@ public final class HybridLinearGradientView: HybridNitroLinearGradientSpec, Recy
     }
   }
 
-  public var angle: Double {
+  var angle: Double {
     get { _angle }
     set {
       guard _angle != newValue else { return }
@@ -87,20 +89,20 @@ public final class HybridLinearGradientView: HybridNitroLinearGradientSpec, Recy
   }
 
   // Ignored on iOS: Fabric handles borderRadius directly on CALayer.
-  public var borderRadii: [Double]? = nil
+  var borderRadii: [Double]? = nil
 
-  public func beforeUpdate() {
+  func beforeUpdate() {
     isBatchUpdating = true
   }
 
-  public func afterUpdate() {
+  func afterUpdate() {
     isBatchUpdating = false
     guard isDirty else { return }
     isDirty = false
     applyState()
   }
 
-  public func prepareForRecycle() {
+  func prepareForRecycle() {
     isBatchUpdating = false
     isDirty = false
     _colors = []
