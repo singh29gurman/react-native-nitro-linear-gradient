@@ -1,5 +1,15 @@
 # ChangeLog
 
+## [1.0.3](https://github.com/singh29gurman/react-native-nitro-linear-gradient/compare/v1.0.2...v1.0.3) (2027-01-02)
+
+
+### Bug Fixes
+
+* **android:** match CSS and iOS for locations outside [0, 1] ([527b496](https://github.com/singh29gurman/react-native-nitro-linear-gradient/commit/527b496677d87d8e7e557141223c47e9337ca5ac))
+* **android:** support gradient locations outside [0, 1] ([dc47d4f](https://github.com/singh29gurman/react-native-nitro-linear-gradient/commit/dc47d4f32425c34c3de79743d8805cb6976a7caf))
+* **ios:** map CAGradientLayer endpoints to pixel-space interpolation ([cca66ef](https://github.com/singh29gurman/react-native-nitro-linear-gradient/commit/cca66ef2bdc57180a041a5103197379150a3306c))
+* **ios:** match Android pixel-space interpolation on non-square views ([fe5baba](https://github.com/singh29gurman/react-native-nitro-linear-gradient/commit/fe5baba27621e82fbc175aefa19f9facf58e60c5))
+
 ## [1.0.2](https://github.com/singh29gurman/react-native-nitro-linear-gradient/compare/v1.0.1...v1.0.2) (2027-01-02)
 
 

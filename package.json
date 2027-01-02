@@ -1,6 +1,6 @@
 {
   "name": "react-native-nitro-linear-gradient",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "A high-performance <LinearGradient> element for React Native powered by Nitro Modules",
   "main": "lib/commonjs/index.js",
   "module": "lib/module/index.js",
