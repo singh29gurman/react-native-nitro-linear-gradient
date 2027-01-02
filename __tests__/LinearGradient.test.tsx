@@ -1,5 +1,6 @@
 import React, { createRef, type ReactElement, type Ref } from 'react';
 import {
+  I18nManager,
   Platform,
   StyleSheet,
   type ColorValue,
@@ -73,6 +74,7 @@ jest.mock('react-native', () => {
   }
 
   return {
+    I18nManager: { isRTL: false },
     Platform: { OS: 'ios' },
     StyleSheet: {
       absoluteFill: {
@@ -144,6 +146,7 @@ describe('LinearGradient', () => {
 
   beforeEach(() => {
     setPlatformOS('ios');
+    (I18nManager as { isRTL: boolean }).isRTL = false;
     warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
     errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
   });
@@ -392,6 +395,134 @@ describe('LinearGradient', () => {
       unknown,
     ];
     expect(allZeroNative.props.borderRadii).toEqual([]);
+  });
+
+  it('resolves logical corner radii and border widths for LTR, style direction RTL, and I18nManager RTL', () => {
+    const getNative = (el: ReactElement<Record<string, unknown>>) =>
+      (
+        el.props.children as [ReactElement<Record<string, unknown>>, unknown]
+      )[0];
+
+    setPlatformOS('android');
+    const ltr = getNative(
+      renderGradient({
+        colors: ['#ff0000', '#0000ff'],
+        style: {
+          borderRadius: 4,
+          borderTopStartRadius: 32,
+          borderTopEndRadius: 8,
+          borderBottomEndRadius: 28,
+          borderBottomStartRadius: 6,
+          borderWidth: 2,
+          borderStartWidth: 6,
+          borderEndWidth: 4,
+        },
+      }),
+    );
+    expect(ltr.props.borderRadii).toEqual([
+      26, // TLx: 32 - 6 (startWidth)
+      30, // TLy: 32 - 2 (topWidth)
+      4, // TRx: 8 - 4 (endWidth)
+      6, // TRy: 8 - 2 (topWidth)
+      24, // BRx: 28 - 4 (endWidth)
+      26, // BRy: 28 - 2 (bottomWidth)
+      0, // BLx: max(0, 6 - 6)
+      4, // BLy: 6 - 2 (bottomWidth)
+    ]);
+
+    const rtlStyle = getNative(
+      renderGradient({
+        colors: ['#ff0000', '#0000ff'],
+        style: {
+          direction: 'rtl',
+          borderTopStartRadius: 32,
+          borderTopEndRadius: 8,
+          borderBottomEndRadius: 28,
+          borderBottomStartRadius: 6,
+          borderWidth: 2,
+          borderStartWidth: 6,
+          borderEndWidth: 4,
+        },
+      }),
+    );
+    expect(rtlStyle.props.borderRadii).toEqual([
+      4, // TLx: topEnd(8) - endWidth(4)
+      6, // TLy: topEnd(8) - topWidth(2)
+      26, // TRx: topStart(32) - startWidth(6)
+      30, // TRy: topStart(32) - topWidth(2)
+      0, // BRx: max(0, bottomStart(6) - startWidth(6))
+      4, // BRy: bottomStart(6) - bottomWidth(2)
+      24, // BLx: bottomEnd(28) - endWidth(4)
+      26, // BLy: bottomEnd(28) - bottomWidth(2)
+    ]);
+
+    // Precedence: startStart > topStart > topLeft > borderRadius; I18nManager.isRTL overridden by direction: 'ltr'
+    (I18nManager as { isRTL: boolean }).isRTL = true;
+    const managerRtl = getNative(
+      renderGradient({
+        colors: ['#ff0000', '#0000ff'],
+        style: {
+          borderRadius: 4,
+          borderTopLeftRadius: 10,
+          borderTopStartRadius: 20,
+          borderStartStartRadius: 30,
+          borderEndEndRadius: 14,
+        },
+      }),
+    );
+    expect(managerRtl.props.borderRadii).toEqual([
+      4,
+      4, // TL falls back to uniform borderRadius(4)
+      30,
+      30, // TR gets startStart(30) > topStart(20) > topLeft(10)
+      4,
+      4, // BR falls back to uniform borderRadius(4)
+      14,
+      14, // BL gets endEnd(14)
+    ]);
+
+    setPlatformOS('ios');
+    const iosRtl = getNative(
+      renderGradient({
+        colors: ['#ff0000', '#0000ff'],
+        style: {
+          borderTopStartRadius: 32,
+          borderBottomEndRadius: 28,
+          borderWidth: 2,
+          borderStartWidth: 6,
+        },
+      }),
+    );
+    expect(iosRtl.props.style).toEqual([
+      StyleSheet.absoluteFill,
+      {
+        borderTopLeftRadius: 0,
+        borderTopRightRadius: 26,
+        borderBottomRightRadius: 0,
+        borderBottomLeftRadius: 26,
+        overflow: 'hidden',
+      },
+    ]);
+
+    const iosOverrideLtr = getNative(
+      renderGradient({
+        colors: ['#ff0000', '#0000ff'],
+        style: {
+          direction: 'ltr',
+          borderTopStartRadius: 32,
+        },
+      }),
+    );
+    expect(iosOverrideLtr.props.style).toEqual([
+      StyleSheet.absoluteFill,
+      {
+        borderTopLeftRadius: 32,
+        borderTopRightRadius: 0,
+        borderBottomRightRadius: 0,
+        borderBottomLeftRadius: 0,
+        overflow: 'hidden',
+      },
+    ]);
   });
 
   it('wraps iOS gradients in View above children and mirrors corner radii without borderRadii prop', () => {

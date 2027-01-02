@@ -1,5 +1,6 @@
 import React, { forwardRef, useMemo, useRef, type ReactNode } from 'react';
 import {
+  I18nManager,
   Platform,
   StyleSheet,
   View,
@@ -110,7 +111,20 @@ const sanitizeNonNegative = (value: unknown, fallback: number): number => {
   return fallback;
 };
 
-const getAndroidBorderRadii = (
+const pickFirstNonNegative = (
+  values: readonly unknown[],
+  fallback: number,
+): number => {
+  for (let i = 0; i < values.length; i += 1) {
+    const value = values[i];
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      return value > 0 ? value : 0;
+    }
+  }
+  return fallback;
+};
+
+const getResolvedBorderRadii = (
   style: StyleProp<ViewStyle>,
 ): number[] | undefined => {
   const flatStyle = StyleSheet.flatten(style);
@@ -118,41 +132,111 @@ const getAndroidBorderRadii = (
     return undefined;
   }
 
+  const isRtl =
+    flatStyle.direction === 'rtl'
+      ? true
+      : flatStyle.direction === 'ltr'
+        ? false
+        : Boolean(I18nManager.isRTL);
+
   const baseRadius = sanitizeNonNegative(flatStyle.borderRadius, 0);
-  const topLeft = sanitizeNonNegative(
-    flatStyle.borderTopLeftRadius,
-    baseRadius,
-  );
-  const topRight = sanitizeNonNegative(
-    flatStyle.borderTopRightRadius,
-    baseRadius,
-  );
-  const bottomRight = sanitizeNonNegative(
-    flatStyle.borderBottomRightRadius,
-    baseRadius,
-  );
-  const bottomLeft = sanitizeNonNegative(
-    flatStyle.borderBottomLeftRadius,
-    baseRadius,
-  );
+  // Matches React Native's BorderRadiusStyle / BorderInsets precedence (default swap in RTL).
+  const topLeft = isRtl
+    ? pickFirstNonNegative(
+        [
+          flatStyle.borderEndStartRadius,
+          flatStyle.borderTopEndRadius,
+          flatStyle.borderTopRightRadius,
+        ],
+        baseRadius,
+      )
+    : pickFirstNonNegative(
+        [
+          flatStyle.borderStartStartRadius,
+          flatStyle.borderTopStartRadius,
+          flatStyle.borderTopLeftRadius,
+        ],
+        baseRadius,
+      );
+  const topRight = isRtl
+    ? pickFirstNonNegative(
+        [
+          flatStyle.borderStartStartRadius,
+          flatStyle.borderTopStartRadius,
+          flatStyle.borderTopLeftRadius,
+        ],
+        baseRadius,
+      )
+    : pickFirstNonNegative(
+        [
+          flatStyle.borderEndStartRadius,
+          flatStyle.borderTopEndRadius,
+          flatStyle.borderTopRightRadius,
+        ],
+        baseRadius,
+      );
+  const bottomRight = isRtl
+    ? pickFirstNonNegative(
+        [
+          flatStyle.borderStartEndRadius,
+          flatStyle.borderBottomStartRadius,
+          flatStyle.borderBottomLeftRadius,
+        ],
+        baseRadius,
+      )
+    : pickFirstNonNegative(
+        [
+          flatStyle.borderEndEndRadius,
+          flatStyle.borderBottomEndRadius,
+          flatStyle.borderBottomRightRadius,
+        ],
+        baseRadius,
+      );
+  const bottomLeft = isRtl
+    ? pickFirstNonNegative(
+        [
+          flatStyle.borderEndEndRadius,
+          flatStyle.borderBottomEndRadius,
+          flatStyle.borderBottomRightRadius,
+        ],
+        baseRadius,
+      )
+    : pickFirstNonNegative(
+        [
+          flatStyle.borderStartEndRadius,
+          flatStyle.borderBottomStartRadius,
+          flatStyle.borderBottomLeftRadius,
+        ],
+        baseRadius,
+      );
 
   const baseBorderWidth = sanitizeNonNegative(flatStyle.borderWidth, 0);
   const topWidth = sanitizeNonNegative(
     flatStyle.borderTopWidth,
     baseBorderWidth,
   );
-  const rightWidth = sanitizeNonNegative(
-    flatStyle.borderRightWidth,
-    baseBorderWidth,
-  );
+  const rightWidth = isRtl
+    ? pickFirstNonNegative(
+        [flatStyle.borderStartWidth, flatStyle.borderLeftWidth],
+        baseBorderWidth,
+      )
+    : pickFirstNonNegative(
+        [flatStyle.borderEndWidth, flatStyle.borderRightWidth],
+        baseBorderWidth,
+      );
   const bottomWidth = sanitizeNonNegative(
     flatStyle.borderBottomWidth,
     baseBorderWidth,
   );
-  const leftWidth = sanitizeNonNegative(
-    flatStyle.borderLeftWidth,
-    baseBorderWidth,
-  );
+  const leftWidth = isRtl
+    ? pickFirstNonNegative(
+        [flatStyle.borderEndWidth, flatStyle.borderRightWidth],
+        baseBorderWidth,
+      )
+    : pickFirstNonNegative(
+        [flatStyle.borderStartWidth, flatStyle.borderLeftWidth],
+        baseBorderWidth,
+      );
 
   // Format for Android's Path.addRoundRect():
   // [TLx, TLy, TRx, TRy, BRx, BRy, BLx, BLy]
@@ -320,7 +404,10 @@ export const LinearGradient = forwardRef<View, LinearGradientProps>(
       areNumbersEqual,
     );
 
-    const rawBorderRadii = useMemo(() => getAndroidBorderRadii(style), [style]);
+    const rawBorderRadii = useMemo(
+      () => getResolvedBorderRadii(style),
+      [style],
+    );
     const borderRadii = useStableValue(rawBorderRadii, areNumbersEqual);
     const iosInnerBorderStyle = useMemo(
       () =>
