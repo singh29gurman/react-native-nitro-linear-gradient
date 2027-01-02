@@ -174,4 +174,48 @@ class LinearGradientMathTest {
     assertEquals(315.0, LinearGradientMath.normalizeAngle(-45.0), eps)
     assertEquals(45.0, LinearGradientMath.normalizeAngle(405.0), eps)
   }
+
+  @Test
+  fun remapOutOfRangeLocations() {
+    val horiz = GradientEndpoints(0.0, 50.0, 100.0, 50.0)
+
+    // In-range stops keep fast path.
+    assertNull(LinearGradientMath.remapOutOfRangeLocations(horiz, doubleArrayOf(0.0, 0.5, 1.0)))
+    // Unsorted and degenerate stops do not remap.
+    assertNull(LinearGradientMath.remapOutOfRangeLocations(horiz, doubleArrayOf(2.0, 0.5)))
+    assertNull(LinearGradientMath.remapOutOfRangeLocations(horiz, doubleArrayOf(2.0, 2.0)))
+    assertNull(LinearGradientMath.remapOutOfRangeLocations(horiz, doubleArrayOf(Double.NaN, 1.5)))
+
+    // Upstream #591: [0.57, 2.0]
+    val above = LinearGradientMath.remapOutOfRangeLocations(horiz, doubleArrayOf(0.57, 2.0))!!
+    assertEquals(57.0, above.startX, eps)
+    assertEquals(50.0, above.startY, eps)
+    assertEquals(200.0, above.endX, eps)
+    assertEquals(50.0, above.endY, eps)
+    assertEquals(0f, above.locations[0], 1e-6f)
+    assertEquals(1f, above.locations[1], 1e-6f)
+
+    // Upstream #543: [-0.5, 0.25, 1.5]
+    val both = LinearGradientMath.remapOutOfRangeLocations(horiz, doubleArrayOf(-0.5, 0.25, 1.5))!!
+    assertEquals(-50.0, both.startX, eps)
+    assertEquals(150.0, both.endX, eps)
+    assertEquals(0f, both.locations[0], 1e-6f)
+    assertEquals(0.375f, both.locations[1], 1e-6f)
+    assertEquals(1f, both.locations[2], 1e-6f)
+
+    // Upstream #543 comment: [-0.0857, 0.8835]
+    val neg = LinearGradientMath.remapOutOfRangeLocations(horiz, doubleArrayOf(-0.0857, 0.8835))!!
+    assertEquals(-8.57, neg.startX, eps)
+    assertEquals(88.35, neg.endX, eps)
+    assertEquals(0f, neg.locations[0], 1e-6f)
+    assertEquals(1f, neg.locations[1], 1e-6f)
+
+    // Diagonal endpoints scale along both axes.
+    val diag = GradientEndpoints(0.0, 0.0, 200.0, 100.0)
+    val remappedDiag = LinearGradientMath.remapOutOfRangeLocations(diag, doubleArrayOf(-0.5, 1.5))!!
+    assertEquals(-100.0, remappedDiag.startX, eps)
+    assertEquals(-50.0, remappedDiag.startY, eps)
+    assertEquals(300.0, remappedDiag.endX, eps)
+    assertEquals(150.0, remappedDiag.endY, eps)
+  }
 }
