@@ -1,5 +1,12 @@
 # ChangeLog
 
+## [1.0.1](https://github.com/singh29gurman/react-native-nitro-linear-gradient/compare/v1.0.0...v1.0.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* keep HybridLinearGradientView internal for Xcode 16.4 C++ interop ([b6dd02f](https://github.com/singh29gurman/react-native-nitro-linear-gradient/commit/b6dd02fc15af549fc69b4a74be5ec0eb6bac2ea9))
+
 ## [1.0.0](https://github.com/singh29gurman/react-native-nitro-linear-gradient/compare/v1.0.0-beta.2...v1.0.0) (2026-12-27)
 
 
